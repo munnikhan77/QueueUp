@@ -16,6 +16,13 @@ type LazyComponent<T> = DefineComponent<HydrationStrategies, {}, {}, {}, {}, {},
 
 export const AppFooter: typeof import("../app/components/AppFooter.vue")['default']
 export const AppHeader: typeof import("../app/components/AppHeader.vue")['default']
+export const DashboardActivityItem: typeof import("../app/components/dashboard/ActivityItem.vue")['default']
+export const DashboardInvitationCard: typeof import("../app/components/dashboard/InvitationCard.vue")['default']
+export const DashboardNav: typeof import("../app/components/dashboard/Nav.vue")['default']
+export const DashboardPlatformActivityChart: typeof import("../app/components/dashboard/PlatformActivityChart.vue")['default']
+export const DashboardStatsCard: typeof import("../app/components/dashboard/StatsCard.vue")['default']
+export const DashboardTeammateCard: typeof import("../app/components/dashboard/TeammateCard.vue")['default']
+export const DashboardWelcomeBanner: typeof import("../app/components/dashboard/WelcomeBanner.vue")['default']
 export const SectionsFeaturesSection: typeof import("../app/components/sections/FeaturesSection.vue")['default']
 export const SectionsGamesSection: typeof import("../app/components/sections/GamesSection.vue")['default']
 export const SectionsHeroSection: typeof import("../app/components/sections/HeroSection.vue")['default']
@@ -47,6 +54,13 @@ export const Body: typeof import("../node_modules/nuxt/dist/head/runtime/compone
 export const NuxtIsland: typeof import("../node_modules/nuxt/dist/app/components/nuxt-island")['default']
 export const LazyAppFooter: LazyComponent<typeof import("../app/components/AppFooter.vue")['default']>
 export const LazyAppHeader: LazyComponent<typeof import("../app/components/AppHeader.vue")['default']>
+export const LazyDashboardActivityItem: LazyComponent<typeof import("../app/components/dashboard/ActivityItem.vue")['default']>
+export const LazyDashboardInvitationCard: LazyComponent<typeof import("../app/components/dashboard/InvitationCard.vue")['default']>
+export const LazyDashboardNav: LazyComponent<typeof import("../app/components/dashboard/Nav.vue")['default']>
+export const LazyDashboardPlatformActivityChart: LazyComponent<typeof import("../app/components/dashboard/PlatformActivityChart.vue")['default']>
+export const LazyDashboardStatsCard: LazyComponent<typeof import("../app/components/dashboard/StatsCard.vue")['default']>
+export const LazyDashboardTeammateCard: LazyComponent<typeof import("../app/components/dashboard/TeammateCard.vue")['default']>
+export const LazyDashboardWelcomeBanner: LazyComponent<typeof import("../app/components/dashboard/WelcomeBanner.vue")['default']>
 export const LazySectionsFeaturesSection: LazyComponent<typeof import("../app/components/sections/FeaturesSection.vue")['default']>
 export const LazySectionsGamesSection: LazyComponent<typeof import("../app/components/sections/GamesSection.vue")['default']>
 export const LazySectionsHeroSection: LazyComponent<typeof import("../app/components/sections/HeroSection.vue")['default']>

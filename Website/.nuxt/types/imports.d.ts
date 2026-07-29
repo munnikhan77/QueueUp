@@ -106,6 +106,7 @@ declare global {
   const useCookie: typeof import('../../node_modules/nuxt/dist/app/composables/cookie').useCookie
   const useCssModule: typeof import('vue').useCssModule
   const useCssVars: typeof import('vue').useCssVars
+  const useDashboardStore: typeof import('../../app/stores/dashboard').useDashboardStore
   const useError: typeof import('../../node_modules/nuxt/dist/app/composables/error').useError
   const useFeaturesStore: typeof import('../../app/stores/features').useFeaturesStore
   const useFetch: typeof import('../../node_modules/nuxt/dist/app/composables/fetch').useFetch
@@ -210,6 +211,9 @@ declare global {
   // @ts-ignore
   export type { PageMeta } from '../../node_modules/nuxt/dist/app/composables/pages'
   import('../../node_modules/nuxt/dist/app/composables/pages')
+  // @ts-ignore
+  export type { TeammateCard, Invitation, ActivityItem, ChartDataPoint, StatsCardData } from '../../app/stores/dashboard'
+  import('../../app/stores/dashboard')
 }
 // for vue template auto import
 import { UnwrapRef } from 'vue'
@@ -320,6 +324,7 @@ declare module 'vue' {
     readonly useCookie: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/cookie')['useCookie']>
     readonly useCssModule: UnwrapRef<typeof import('vue')['useCssModule']>
     readonly useCssVars: UnwrapRef<typeof import('vue')['useCssVars']>
+    readonly useDashboardStore: UnwrapRef<typeof import('../../app/stores/dashboard')['useDashboardStore']>
     readonly useError: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/error')['useError']>
     readonly useFeaturesStore: UnwrapRef<typeof import('../../app/stores/features')['useFeaturesStore']>
     readonly useFetch: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/fetch')['useFetch']>

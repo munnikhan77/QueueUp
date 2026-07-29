@@ -31,6 +31,7 @@ export { requestIdleCallback, cancelIdleCallback } from '#app/compat/idle-callba
 export { setInterval } from '#app/compat/interval';
 export { definePageMeta, PageMeta } from '#app/composables/pages';
 export { defineLazyHydrationComponent } from '#app/composables/lazy-hydration';
+export { useDashboardStore, TeammateCard, Invitation, ActivityItem, ChartDataPoint, StatsCardData } from '../app/stores/dashboard';
 export { useFeaturesStore } from '../app/stores/features';
 export { useGamesStore } from '../app/stores/games';
 export { useHeaderStore } from '../app/stores/header';
