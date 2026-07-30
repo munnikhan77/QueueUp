@@ -65,8 +65,13 @@
         {{ link.label }}
       </a>
       <div class="header__mobile-actions">
+<<<<<<< HEAD
         <NuxtLink to="/login" class="header__btn-signin" @click="store.closeMobileMenu">Sign In</NuxtLink>
         <NuxtLink to="/signup" class="header__btn-cta" @click="store.closeMobileMenu">Get Started Free</NuxtLink>
+=======
+        <button class="header__btn-signin">Sign In</button>
+        <button class="header__btn-cta">Get Started Free</button>
+>>>>>>> origin/main
       </div>
     </div>
   </header>
