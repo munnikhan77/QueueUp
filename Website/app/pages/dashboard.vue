@@ -12,7 +12,8 @@
     />
 
     <!-- Main Content -->
-    <div class="dashboard-page__content">
+    <template v-if="store.navTabs.find(t => t.active)?.label === 'Dashboard'">
+      <div class="dashboard-page__content">
       <!-- Left Column -->
       <div class="dashboard-page__main">
         <!-- Welcome Banner -->
@@ -131,7 +132,18 @@
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </template>
+    
+    <template v-else-if="store.navTabs.find(t => t.active)?.label === 'Find Teammates'">
+      <DashboardFindTeammatesView />
+    </template>
+    
+    <template v-else>
+      <div style="padding: 100px; text-align: center; color: rgba(255,255,255,0.5);">
+        Coming soon...
+      </div>
+    </template>
   </div>
 </template>
 
