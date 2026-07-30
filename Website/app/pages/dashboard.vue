@@ -3,11 +3,12 @@
     <!-- Dashboard Navigation -->
     <DashboardNav
       :tabs="store.navTabs"
-      :username="store.userName"
-      avatar-initial="S"
-      avatar-color="#6366f1"
+      :username="authStore.user?.username || 'Guest'"
+      :avatar-initial="authStore.user?.avatarInitial || 'G'"
+      :avatar-color="authStore.user?.avatarColor || '#6366f1'"
       :notification-count="3"
       @tab-click="store.setActiveTab"
+      @logout="handleLogout"
     />
 
     <!-- Main Content -->
@@ -17,7 +18,7 @@
         <!-- Welcome Banner -->
         <DashboardWelcomeBanner
           :date="store.welcomeDate"
-          :username="store.userName"
+          :username="authStore.user?.username || 'Guest'"
           :subtitle="store.welcomeSubtitle"
           @discord="() => {}"
           @find-teammates="() => {}"
@@ -136,8 +137,15 @@
 
 <script setup lang="ts">
 import { useDashboardStore } from '~/stores/dashboard'
+import { useAuthStore } from '~/stores/auth'
 
 const store = useDashboardStore()
+const authStore = useAuthStore()
+
+function handleLogout() {
+  authStore.logout()
+  navigateTo('/')
+}
 
 useHead({
   title: 'Dashboard — QueueUp',

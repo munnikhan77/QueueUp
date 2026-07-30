@@ -41,27 +41,44 @@
       </div>
 
       <!-- User Area -->
-      <div class="dashboard-header__user">
-        <div class="dashboard-header__notification">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      <div class="dashboard-header__user-wrapper" style="position: relative;">
+        <div class="dashboard-header__user" @click="dropdownOpen = !dropdownOpen" style="cursor: pointer;">
+          <div class="dashboard-header__notification">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="dashboard-header__badge">{{ notificationCount }}</span>
+          </div>
+          <div class="dashboard-header__avatar" :style="{ background: avatarColor }">
+            {{ avatarInitial }}
+          </div>
+          <span class="dashboard-header__username">{{ username }}</span>
+          <svg class="dashboard-header__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :style="{ transform: dropdownOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }">
+            <polyline points="6 9 12 15 18 9"/>
           </svg>
-          <span class="dashboard-header__badge">{{ notificationCount }}</span>
         </div>
-        <div class="dashboard-header__avatar" :style="{ background: avatarColor }">
-          {{ avatarInitial }}
+
+        <!-- Dropdown Menu -->
+        <div v-if="dropdownOpen" class="dashboard-header__dropdown">
+          <button class="dashboard-header__dropdown-item" @click="$emit('logout')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            Sign out
+          </button>
         </div>
-        <span class="dashboard-header__username">{{ username }}</span>
-        <svg class="dashboard-header__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
       </div>
     </nav>
   </header>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+const dropdownOpen = ref(false)
+
 interface NavTab {
   label: string
   active: boolean
@@ -77,6 +94,7 @@ defineProps<{
 
 defineEmits<{
   (e: 'tabClick', label: string): void
+  (e: 'logout'): void
 }>()
 </script>
 
@@ -207,5 +225,40 @@ defineEmits<{
 
 .dashboard-header__chevron {
   color: rgba(255, 255, 255, 0.4);
+}
+
+.dashboard-header__dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 12px;
+  background: rgba(17, 17, 24, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 8px;
+  min-width: 160px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+}
+
+.dashboard-header__dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+  text-align: left;
+}
+
+.dashboard-header__dropdown-item:hover {
+  background: rgba(239, 68, 68, 0.1);
 }
 </style>

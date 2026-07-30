@@ -98,7 +98,7 @@ export const useAuthStore = defineStore('auth', {
       return true
     },
 
-    async login(email: string, password: string) {
+    async login(username: string, password: string) {
       this.isLoading = true
       this.error = ''
 
@@ -106,11 +106,11 @@ export const useAuthStore = defineStore('auth', {
       await new Promise((resolve) => setTimeout(resolve, 800))
 
       const found = this.registeredUsers.find(
-        (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
+        (u) => u.username.toLowerCase() === username.toLowerCase() && u.password === password
       )
 
       if (!found) {
-        this.error = 'Invalid email or password.'
+        this.error = 'Invalid username or password.'
         this.isLoading = false
         return false
       }

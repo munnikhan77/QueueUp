@@ -36,8 +36,8 @@
 
       <!-- Desktop Actions -->
       <div class="header__actions">
-        <button class="header__btn-signin">Sign In</button>
-        <button class="header__btn-cta">Get Started Free</button>
+        <NuxtLink to="/login" class="header__btn-signin">Sign In</NuxtLink>
+        <NuxtLink to="/signup" class="header__btn-cta">Get Started Free</NuxtLink>
       </div>
 
       <!-- Mobile Toggle -->
@@ -65,8 +65,13 @@
         {{ link.label }}
       </a>
       <div class="header__mobile-actions">
+<<<<<<< HEAD
+        <NuxtLink to="/login" class="header__btn-signin" @click="store.closeMobileMenu">Sign In</NuxtLink>
+        <NuxtLink to="/signup" class="header__btn-cta" @click="store.closeMobileMenu">Get Started Free</NuxtLink>
+=======
         <button class="header__btn-signin">Sign In</button>
         <button class="header__btn-cta">Get Started Free</button>
+>>>>>>> origin/main
       </div>
     </div>
   </header>
@@ -162,6 +167,9 @@ const store = useHeaderStore()
   cursor: pointer;
   padding: 8px 14px;
   transition: color 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
 }
 
 .header__btn-signin:hover {
@@ -179,6 +187,9 @@ const store = useHeaderStore()
   border-radius: 8px;
   transition: all 0.2s ease;
   letter-spacing: 0.1px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
 }
 
 .header__btn-cta:hover {
