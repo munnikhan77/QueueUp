@@ -48,12 +48,12 @@
 
         <form class="auth-page__form" @submit.prevent="handleLogin">
           <AuthInput
-            v-model="email"
-            label="Email"
-            type="email"
-            placeholder="you@example.com"
-            autocomplete="email"
-            input-id="login-email"
+            v-model="username"
+            label="Username"
+            type="text"
+            placeholder="Enter your username"
+            autocomplete="username"
+            input-id="login-username"
           >
             <template #icon>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -145,7 +145,7 @@ import { useAuthStore } from '~/stores/auth'
 const authStore = useAuthStore()
 const router = useRouter()
 
-const email = ref('')
+const username = ref('')
 const password = ref('')
 const rememberMe = ref(false)
 
@@ -160,11 +160,11 @@ onMounted(() => {
 })
 
 async function handleLogin() {
-  if (!email.value || !password.value) {
+  if (!username.value || !password.value) {
     authStore.error = 'Please fill in all fields.'
     return
   }
-  const success = await authStore.login(email.value, password.value)
+  const success = await authStore.login(username.value, password.value)
   if (success) {
     navigateTo('/dashboard')
   }
