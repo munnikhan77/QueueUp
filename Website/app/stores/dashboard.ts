@@ -52,6 +52,19 @@ export interface StatsCardData {
   showBadge?: boolean
 }
 
+export interface SentTeamInvite {
+  id: string
+  recipientId: number | string
+  recipientName: string
+  game: string
+  roleNeeded: string
+  gameMode: string
+  message: string
+  micRequired: boolean
+  sentAt: string
+  status: 'Pending' | 'Accepted' | 'Declined'
+}
+
 export const useDashboardStore = defineStore('dashboard', {
   state: () => ({
     // Navigation tabs
@@ -65,6 +78,11 @@ export const useDashboardStore = defineStore('dashboard', {
     userName: 'StormRider',
     welcomeDate: 'JULY 12, 2026 · 17:05 UTC',
     welcomeSubtitle: 'Valorant · Diamond II · NA · 3 pending invitations',
+
+    // Sent team invitations tracking
+    sentInvitations: [] as SentTeamInvite[],
+    invitedPlayerIds: [] as (number | string)[],
+    toastMessage: '',
 
     // Stats cards
     statsCards: [
@@ -328,5 +346,45 @@ export const useDashboardStore = defineStore('dashboard', {
         tab.active = tab.label === label
       })
     },
+
+    sendTeamInvite(invite: {
+      recipientId: number | string
+      recipientName: string
+      game: string
+      roleNeeded: string
+      gameMode: string
+      message: string
+      micRequired: boolean
+    }) {
+      const newInvite: SentTeamInvite = {
+        id: Date.now().toString(),
+        ...invite,
+        sentAt: 'Just now',
+        status: 'Pending',
+      }
+
+      this.sentInvitations.unshift(newInvite)
+      if (!this.invitedPlayerIds.includes(invite.recipientId)) {
+        this.invitedPlayerIds.push(invite.recipientId)
+      }
+
+      // Add to recent activity list
+      const newActivity: ActivityItem = {
+        id: Date.now(),
+        icon: '✉️',
+        iconColor: '#10b981',
+        iconBgColor: 'rgba(16, 185, 129, 0.15)',
+        text: `Sent team invitation to ${invite.recipientName} (${invite.game} - ${invite.roleNeeded})`,
+        time: 'Just now',
+      }
+      this.recentActivity.unshift(newActivity)
+
+      // Set toast message
+      this.toastMessage = `Team invitation sent to ${invite.recipientName}!`
+      setTimeout(() => {
+        this.toastMessage = ''
+      }, 4000)
+    },
   },
 })
+

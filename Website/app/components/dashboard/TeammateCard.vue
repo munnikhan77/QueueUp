@@ -33,14 +33,22 @@
     </div>
 
     <div class="teammate-card__actions">
-      <button class="teammate-card__invite-btn" @click="$emit('invite')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button
+        class="teammate-card__invite-btn"
+        :class="{ 'teammate-card__invite-btn--sent': isInvited }"
+        :disabled="isInvited"
+        @click="$emit('invite')"
+      >
+        <svg v-if="!isInvited" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
           <circle cx="8.5" cy="7" r="4"/>
           <line x1="20" y1="8" x2="20" y2="14"/>
           <line x1="23" y1="11" x2="17" y2="11"/>
         </svg>
-        Invite
+        <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        {{ isInvited ? 'Invite Sent' : 'Invite' }}
       </button>
       <button class="teammate-card__more-btn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -68,6 +76,7 @@ const props = defineProps<{
   winRate: string
   avatarInitial: string
   avatarColor: string
+  isInvited?: boolean
 }>()
 
 defineEmits<{
@@ -215,9 +224,11 @@ const rankBgColor = computed(() => {
   transition: all 0.2s ease;
 }
 
-.teammate-card__invite-btn:hover {
-  background: linear-gradient(135deg, #6d28d9, #4f46e5);
-  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);
+.teammate-card__invite-btn--sent {
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #10b981 !important;
+  border: 1px solid rgba(16, 185, 129, 0.3) !important;
+  cursor: default !important;
 }
 
 .teammate-card__more-btn {

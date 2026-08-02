@@ -3,26 +3,25 @@
     <!-- Dashboard Navigation -->
     <DashboardNav
       :tabs="store.navTabs"
-      :username="authStore.user?.username || 'Guest'"
-      :avatar-initial="authStore.user?.avatarInitial || 'G'"
-      :avatar-color="authStore.user?.avatarColor || '#6366f1'"
+      :username="activeGamerTag"
+      :avatar-initial="activeAvatarInitial"
+      :avatar-color="activeAvatarColor"
       :notification-count="3"
-      @tab-click="store.setActiveTab"
+      @tab-click="handleTabClick"
       @logout="handleLogout"
     />
 
     <!-- Main Content -->
-    <template v-if="store.navTabs.find(t => t.active)?.label === 'Dashboard'">
-      <div class="dashboard-page__content">
+    <div class="dashboard-page__content">
       <!-- Left Column -->
       <div class="dashboard-page__main">
         <!-- Welcome Banner -->
         <DashboardWelcomeBanner
           :date="store.welcomeDate"
-          :username="authStore.user?.username || 'Guest'"
-          :subtitle="store.welcomeSubtitle"
+          :username="activeGamerTag"
+          :subtitle="activeSubtitle"
           @discord="() => {}"
-          @find-teammates="() => {}"
+          @find-teammates="() => navigateTo('/profile/create')"
         />
 
         <!-- Stats Grid -->
@@ -79,7 +78,8 @@
               :win-rate="mate.winRate"
               :avatar-initial="mate.avatarInitial"
               :avatar-color="mate.avatarColor"
-              @invite="() => {}"
+              :is-invited="store.invitedPlayerIds.includes(mate.id)"
+              @invite="openInviteModal(mate)"
             />
           </div>
         </div>
@@ -132,31 +132,109 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Send Invite Modal -->
+    <DashboardSendInviteModal
+      :is-open="isInviteModalOpen"
+      :recipient="selectedRecipient"
+      @close="isInviteModalOpen = false"
+      @send="handleSendInvite"
+    />
+
+    <!-- Toast Notification for Sent Invites -->
+    <Transition name="toast">
+      <div v-if="store.toastMessage" class="dashboard-page__toast">
+        <div class="dashboard-page__toast-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="dashboard-page__toast-title">Invitation Sent!</div>
+          <div class="dashboard-page__toast-sub">{{ store.toastMessage }}</div>
+        </div>
       </div>
-    </template>
-    
-    <template v-else-if="store.navTabs.find(t => t.active)?.label === 'Find Teammates'">
-      <DashboardFindTeammatesView />
-    </template>
-    
-    <template v-else>
-      <div style="padding: 100px; text-align: center; color: rgba(255,255,255,0.5);">
-        Coming soon...
-      </div>
-    </template>
+    </Transition>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useDashboardStore } from '~/stores/dashboard'
+import { ref, computed, onMounted } from 'vue'
+import { useDashboardStore, type TeammateCard } from '~/stores/dashboard'
 import { useAuthStore } from '~/stores/auth'
+import { useProfileStore } from '~/stores/profile'
+import DashboardSendInviteModal, { type TeammateRecipient } from '~/components/dashboard/SendInviteModal.vue'
 
 const store = useDashboardStore()
 const authStore = useAuthStore()
+const profileStore = useProfileStore()
+
+const isInviteModalOpen = ref(false)
+const selectedRecipient = ref<TeammateRecipient | null>(null)
+
+onMounted(() => {
+  profileStore.init()
+})
+
+function openInviteModal(mate: TeammateCard) {
+  selectedRecipient.value = {
+    id: mate.id,
+    name: mate.name,
+    region: mate.region,
+    role: mate.role,
+    game: mate.game,
+    rank: mate.rank,
+    rankColor: mate.rankColor,
+    winRate: mate.winRate,
+    avatarInitial: mate.avatarInitial,
+    avatarColor: mate.avatarColor,
+  }
+  isInviteModalOpen.value = true
+}
+
+function handleSendInvite(payload: {
+  recipientId: number | string
+  recipientName: string
+  game: string
+  roleNeeded: string
+  gameMode: string
+  message: string
+  micRequired: boolean
+}) {
+  store.sendTeamInvite(payload)
+}
+
+const activeGamerTag = computed(() => {
+  return profileStore.profile.gamerTag || authStore.user?.username || 'Guest'
+})
+
+const activeAvatarInitial = computed(() => {
+  return activeGamerTag.value.charAt(0).toUpperCase()
+})
+
+const activeAvatarColor = computed(() => {
+  return profileStore.profile.avatarColor || authStore.user?.avatarColor || '#6366f1'
+})
+
+const activeSubtitle = computed(() => {
+  const p = profileStore.profile
+  const reg = p.region ? p.region.replace(/\s*\([^)]*\)/, '') : 'NA'
+  return `${p.primaryGame || 'Valorant'} · ${p.rank || 'Diamond'} · ${reg} · Status: ${p.status || 'Looking for Squad'}`
+})
 
 function handleLogout() {
   authStore.logout()
   navigateTo('/')
+}
+
+function handleTabClick(label: string) {
+  if (label === 'Edit Profile' || label === 'My Profile') {
+    navigateTo('/profile/create')
+  } else {
+    store.setActiveTab(label)
+  }
 }
 
 useHead({
@@ -318,6 +396,45 @@ useHead({
 .dashboard-page__activity-list {
   display: flex;
   flex-direction: column;
+}
+
+/* ── Toast Notification ──────────────────── */
+.dashboard-page__toast {
+  position: fixed;
+  top: 76px;
+  right: 24px;
+  z-index: 200;
+  background: rgba(17, 24, 39, 0.95);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(16, 185, 129, 0.2);
+  border-radius: 12px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  backdrop-filter: blur(10px);
+}
+
+.dashboard-page__toast-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.dashboard-page__toast-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(-20px) scale(0.95);
 }
 
 /* ── Responsive ──────────────────────────── */
