@@ -154,6 +154,7 @@ export const useProfileStore = defineStore('profile', {
       status: 'Looking for Squad' as const,
     } as PlayerProfile,
     isSaved: false,
+    isExistingProfile: false,
     saveSuccessMessage: '',
   }),
 
@@ -164,6 +165,8 @@ export const useProfileStore = defineStore('profile', {
         if (saved) {
           try {
             this.profile = { ...this.profile, ...JSON.parse(saved) }
+            this.isSaved = true
+            this.isExistingProfile = true
           } catch {
             localStorage.removeItem('queueup_player_profile')
           }
@@ -196,11 +199,15 @@ export const useProfileStore = defineStore('profile', {
     },
 
     saveProfile() {
+      const wasExisting = this.isExistingProfile
       if (import.meta.client) {
         localStorage.setItem('queueup_player_profile', JSON.stringify(this.profile))
       }
       this.isSaved = true
-      this.saveSuccessMessage = 'Player Profile successfully updated!'
+      this.isExistingProfile = true
+      this.saveSuccessMessage = wasExisting
+        ? 'Player Profile successfully updated!'
+        : 'Player Profile created successfully!'
       setTimeout(() => {
         this.saveSuccessMessage = ''
       }, 4000)

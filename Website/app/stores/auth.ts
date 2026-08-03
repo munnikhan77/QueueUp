@@ -2,43 +2,34 @@ import { defineStore } from 'pinia'
 
 export interface AuthUser {
   id: string
+  name: string
   username: string
   email: string
-  avatarInitial: string
-  avatarColor: string
-}
-
-interface RegisteredUser extends AuthUser {
-  password: string
+  avatarInitial?: string
+  avatarColor?: string
 }
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null as AuthUser | null,
+    token: null as string | null,
     isAuthenticated: false,
     isLoading: false,
     error: '',
-    registeredUsers: [] as RegisteredUser[],
   }),
 
   actions: {
     init() {
       if (import.meta.client) {
-        const saved = localStorage.getItem('queueup_user')
-        const savedUsers = localStorage.getItem('queueup_registered_users')
-        if (saved) {
+        const savedToken = localStorage.getItem('queueup_token')
+        const savedUser = localStorage.getItem('queueup_user')
+        if (savedToken && savedUser) {
           try {
-            this.user = JSON.parse(saved)
+            this.token = savedToken
+            this.user = JSON.parse(savedUser)
             this.isAuthenticated = true
           } catch {
-            localStorage.removeItem('queueup_user')
-          }
-        }
-        if (savedUsers) {
-          try {
-            this.registeredUsers = JSON.parse(savedUsers)
-          } catch {
-            localStorage.removeItem('queueup_registered_users')
+            this.logout()
           }
         }
       }
@@ -48,90 +39,100 @@ export const useAuthStore = defineStore('auth', {
       this.isLoading = true
       this.error = ''
 
-      // Simulate network delay
-      await new Promise((resolve) => setTimeout(resolve, 800))
+      try {
+        const response = await $fetch<any>('http://localhost:8000/api/auth/register', {
+          method: 'POST',
+          body: {
+            name: username, // Map username to name since the frontend only asks for username
+            username: username,
+            email: email,
+            password: password,
+            password_confirmation: password,
+          }
+        })
 
-      // Check if email already exists
-      const exists = this.registeredUsers.find(
-        (u) => u.email.toLowerCase() === email.toLowerCase()
-      )
-      if (exists) {
-        this.error = 'An account with this email already exists.'
+        const colors = ['#7c3aed', '#6366f1', '#06b6d4', '#10b981', '#f97316', '#ef4444', '#a855f7']
+        const randomColor = colors[Math.floor(Math.random() * colors.length)]
+
+        this.user = {
+          ...response.user,
+          avatarInitial: response.user.username.charAt(0).toUpperCase(),
+          avatarColor: randomColor
+        }
+        this.token = response.token
+        this.isAuthenticated = true
+        
+        if (import.meta.client) {
+          localStorage.setItem('queueup_token', this.token as string)
+          localStorage.setItem('queueup_user', JSON.stringify(this.user))
+        }
+        
+        this.isLoading = false
+        return true
+      } catch (err: any) {
+        this.error = err.response?._data?.message || err.message || 'Registration failed'
         this.isLoading = false
         return false
       }
-
-      // Check if username is taken
-      const usernameTaken = this.registeredUsers.find(
-        (u) => u.username.toLowerCase() === username.toLowerCase()
-      )
-      if (usernameTaken) {
-        this.error = 'This username is already taken.'
-        this.isLoading = false
-        return false
-      }
-
-      const colors = ['#7c3aed', '#6366f1', '#06b6d4', '#10b981', '#f97316', '#ef4444', '#a855f7']
-      const randomColor = colors[Math.floor(Math.random() * colors.length)]
-
-      const newUser: RegisteredUser = {
-        id: Date.now().toString(),
-        username,
-        email,
-        password,
-        avatarInitial: username.charAt(0).toUpperCase(),
-        avatarColor: randomColor,
-      }
-
-      this.registeredUsers.push(newUser)
-
-      const { password: _, ...userWithoutPassword } = newUser
-      this.user = userWithoutPassword
-      this.isAuthenticated = true
-
-      if (import.meta.client) {
-        localStorage.setItem('queueup_user', JSON.stringify(this.user))
-        localStorage.setItem('queueup_registered_users', JSON.stringify(this.registeredUsers))
-      }
-
-      this.isLoading = false
-      return true
     },
 
     async login(username: string, password: string) {
       this.isLoading = true
       this.error = ''
 
-      // Simulate network delay
-      await new Promise((resolve) => setTimeout(resolve, 800))
+      try {
+        // The API currently accepts email, so we assume username here is the email from the frontend
+        // If frontend passes username, we'd need to modify Laravel API to accept either email or username
+        const response = await $fetch<any>('http://localhost:8000/api/auth/login', {
+          method: 'POST',
+          body: {
+            email: username, // Frontend form uses "username" field but they type email sometimes
+            password: password,
+          }
+        })
+        
+        const colors = ['#7c3aed', '#6366f1', '#06b6d4', '#10b981', '#f97316', '#ef4444', '#a855f7']
+        const randomColor = colors[Math.floor(Math.random() * colors.length)]
 
-      const found = this.registeredUsers.find(
-        (u) => u.username.toLowerCase() === username.toLowerCase() && u.password === password
-      )
-
-      if (!found) {
-        this.error = 'Invalid username or password.'
+        this.user = {
+          ...response.user,
+          avatarInitial: response.user.username.charAt(0).toUpperCase(),
+          avatarColor: randomColor
+        }
+        this.token = response.token
+        this.isAuthenticated = true
+        
+        if (import.meta.client) {
+          localStorage.setItem('queueup_token', this.token as string)
+          localStorage.setItem('queueup_user', JSON.stringify(this.user))
+        }
+        
+        this.isLoading = false
+        return true
+      } catch (err: any) {
+        this.error = err.response?._data?.message || 'Invalid credentials'
         this.isLoading = false
         return false
       }
-
-      const { password: _, ...userWithoutPassword } = found
-      this.user = userWithoutPassword
-      this.isAuthenticated = true
-
-      if (import.meta.client) {
-        localStorage.setItem('queueup_user', JSON.stringify(this.user))
-      }
-
-      this.isLoading = false
-      return true
     },
 
-    logout() {
+    async logout() {
+      if (this.token) {
+        try {
+          await $fetch('http://localhost:8000/api/auth/logout', { 
+            method: 'POST', 
+            headers: { Authorization: `Bearer ${this.token}` } 
+          })
+        } catch (e) {
+          // Ignore
+        }
+      }
       this.user = null
+      this.token = null
       this.isAuthenticated = false
       this.error = ''
       if (import.meta.client) {
+        localStorage.removeItem('queueup_token')
         localStorage.removeItem('queueup_user')
       }
     },
