@@ -61,6 +61,30 @@
 
         <!-- Dropdown Menu -->
         <div v-if="dropdownOpen" class="dashboard-header__dropdown">
+          <!-- User info mini header -->
+          <div class="dashboard-header__dropdown-header">
+            <div class="dashboard-header__dropdown-avatar" :style="{ background: avatarColor }">
+              {{ avatarInitial }}
+            </div>
+            <div>
+              <div class="dashboard-header__dropdown-name">{{ username }}</div>
+              <div class="dashboard-header__dropdown-sub">Player Account</div>
+            </div>
+          </div>
+          <div class="dashboard-header__dropdown-divider"></div>
+
+          <!-- Edit Profile -->
+          <NuxtLink to="/profile" class="dashboard-header__dropdown-item dashboard-header__dropdown-item--neutral" @click="dropdownOpen = false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            Edit Profile
+          </NuxtLink>
+
+          <div class="dashboard-header__dropdown-divider"></div>
+
+          <!-- Sign out -->
           <button class="dashboard-header__dropdown-item" @click="$emit('logout')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -260,5 +284,55 @@ defineEmits<{
 
 .dashboard-header__dropdown-item:hover {
   background: rgba(239, 68, 68, 0.1);
+}
+
+.dashboard-header__dropdown-item--neutral {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dashboard-header__dropdown-item--neutral:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.dashboard-header__dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 8px;
+}
+
+.dashboard-header__dropdown-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.dashboard-header__dropdown-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.dashboard-header__dropdown-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.35);
+  margin-top: 1px;
+}
+
+.dashboard-header__dropdown-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  margin: 4px 0;
 }
 </style>

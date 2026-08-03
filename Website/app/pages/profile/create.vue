@@ -12,8 +12,8 @@
         </NuxtLink>
 
         <div class="profile-page__header-title">
-          <span class="profile-page__badge">IDENTITY CREATOR</span>
-          <h1>Create Gaming Profile</h1>
+          <span class="profile-page__badge">{{ profileStore.isExistingProfile ? 'EDIT PROFILE' : 'IDENTITY CREATOR' }}</span>
+          <h1>{{ profileStore.isExistingProfile ? 'Edit Gaming Profile' : 'Create Gaming Profile' }}</h1>
         </div>
 
         <div class="profile-page__header-actions">
@@ -321,7 +321,7 @@
           <!-- Bottom Action Buttons -->
           <div class="profile-page__bottom-actions">
             <button class="btn btn-primary btn-large" @click="handleSaveProfile">
-              Save & Activate Profile
+              {{ profileStore.isExistingProfile ? 'Update Profile' : 'Save & Activate Profile' }}
             </button>
             <NuxtLink to="/dashboard" class="btn btn-ghost">
               Cancel
@@ -432,9 +432,11 @@ function handleSaveProfile() {
   profileStore.saveProfile()
 }
 
-useHead({
-  title: 'Create Player Profile — QueueUp',
-})
+useHead(computed(() => ({
+  title: profileStore.isExistingProfile
+    ? 'Edit Player Profile — QueueUp'
+    : 'Create Player Profile — QueueUp',
+})))
 </script>
 
 <style scoped>
