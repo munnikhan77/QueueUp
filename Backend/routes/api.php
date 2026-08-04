@@ -1,0 +1,67 @@
+<?php
+
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MatchRequestController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+*/
+
+// Public auth routes
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login',    [AuthController::class, 'login']);
+});
+
+// Protected routes (requires valid Sanctum token)
+Route::middleware('auth:sanctum')->group(function () {
+
+    // Auth
+    Route::prefix('auth')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::get('/me',      [AuthController::class, 'me']);
+    });
+
+    // Player Profile
+    Route::get('/profile',          [ProfileController::class, 'show']);
+    Route::post('/profile',         [ProfileController::class, 'update']);
+    Route::get('/profiles/public',  [ProfileController::class, 'publicProfiles']);
+
+    // Match Requests (Scrims / LFG)
+    Route::get('/matches',          [MatchRequestController::class, 'index']);
+    Route::post('/matches',         [MatchRequestController::class, 'store']);
+    Route::post('/matches/{id}/join',[MatchRequestController::class, 'join']);
+
+    // Dashboard
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+
+    // Admin routes (additional admin guard inside controller)
+    Route::prefix('admin')->group(function () {
+        // Stats
+        Route::get('/stats',   [AdminController::class, 'stats']);
+
+        // User management
+        Route::get('/users',            [AdminController::class, 'listUsers']);
+        Route::get('/users/{id}',       [AdminController::class, 'showUser']);
+        Route::put('/users/{id}',       [AdminController::class, 'updateUser']);
+        Route::delete('/users/{id}',    [AdminController::class, 'deleteUser']);
+        Route::post('/users/{id}/ban',  [AdminController::class, 'banUser']);
+        Route::post('/users/{id}/unban',[AdminController::class, 'unbanUser']);
+        Route::post('/users/{id}/make-admin', [AdminController::class, 'makeAdmin']);
+
+        // Player profiles
+        Route::get('/profiles',         [AdminController::class, 'listProfiles']);
+        Route::delete('/profiles/{id}', [AdminController::class, 'deleteProfile']);
+
+        // Match requests
+        Route::get('/match-requests',             [AdminController::class, 'listMatchRequests']);
+        Route::put('/match-requests/{id}',        [AdminController::class, 'updateMatchRequest']);
+        Route::delete('/match-requests/{id}',     [AdminController::class, 'deleteMatchRequest']);
+    });
+});
