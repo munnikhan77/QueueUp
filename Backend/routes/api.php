@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MatchRequestController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TeamInvitationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +38,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/matches',          [MatchRequestController::class, 'index']);
     Route::post('/matches',         [MatchRequestController::class, 'store']);
     Route::post('/matches/{id}/join',[MatchRequestController::class, 'join']);
+
+    // Team Invitations
+    Route::get('/invitations',              [TeamInvitationController::class, 'index']);
+    Route::post('/invitations',             [TeamInvitationController::class, 'store']);
+    Route::put('/invitations/{teamInvitation}', [TeamInvitationController::class, 'update']);
+    Route::delete('/invitations/{teamInvitation}', [TeamInvitationController::class, 'destroy']);
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index']);
