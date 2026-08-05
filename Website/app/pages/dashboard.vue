@@ -6,13 +6,19 @@
       :username="activeGamerTag"
       :avatar-initial="activeAvatarInitial"
       :avatar-color="activeAvatarColor"
-      :notification-count="3"
+      :notification-count="store.receivedInvitations.filter(i => i.status === 'pending').length"
       @tab-click="handleTabClick"
       @logout="handleLogout"
     />
 
-    <!-- Main Content -->
-    <div class="dashboard-page__content">
+    <!-- Main Content: Find Teammates (Matchmaker View) -->
+    <DashboardFindTeammatesView
+      v-if="activeTab === 'Find Teammates'"
+      @open-invite="openInviteModal"
+    />
+
+    <!-- Main Content: Dashboard Overview -->
+    <div v-else-if="activeTab === 'Dashboard'" class="dashboard-page__content">
       <!-- Left Column -->
       <div class="dashboard-page__main">
         <!-- Welcome Banner -->
@@ -21,7 +27,7 @@
           :username="activeGamerTag"
           :subtitle="activeSubtitle"
           @discord="() => {}"
-          @find-teammates="() => navigateTo('/profile/create')"
+          @find-teammates="() => store.setActiveTab('Find Teammates')"
         />
 
         <!-- Stats Grid -->
@@ -54,9 +60,9 @@
           <div class="dashboard-page__teammates-header">
             <div>
               <h3 class="dashboard-page__section-title">Recommended Teammates</h3>
-              <p class="dashboard-page__section-subtitle">Based on your Valorant · Diamond · NA profile</p>
+              <p class="dashboard-page__section-subtitle">Based on your {{ profileStore.profile.primaryGame || 'Valorant' }} · {{ profileStore.profile.rank || 'Diamond' }} profile</p>
             </div>
-            <button class="dashboard-page__see-all">
+            <button class="dashboard-page__see-all" @click="store.setActiveTab('Find Teammates')">
               See all
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"/>
@@ -65,7 +71,7 @@
           </div>
           <div class="dashboard-page__teammates-grid">
             <DashboardTeammateCard
-              v-for="mate in store.teammates"
+              v-for="mate in store.teammates.slice(0, 3)"
               :key="mate.id"
               :name="mate.name"
               :region="mate.region"
@@ -93,23 +99,27 @@
             <div class="dashboard-page__invitations-title-row">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
-                <polyline points="12 6 12 12 16 14"/>
+                <polyline points="12 6 12 16 14"/>
               </svg>
               <h3 class="dashboard-page__invitations-title">Pending Invitations</h3>
             </div>
-            <span class="dashboard-page__invitations-count">{{ store.invitations.length }}</span>
+            <span class="dashboard-page__invitations-count">{{ store.receivedInvitations.filter(i => i.status === 'pending').length }}</span>
           </div>
           <DashboardInvitationCard
-            v-for="inv in store.invitations"
+            v-for="inv in store.receivedInvitations.filter(i => i.status === 'pending')"
             :key="inv.id"
-            :name="inv.name"
+            :name="inv.senderName"
             :message="inv.message"
-            :tags="inv.tags"
-            :time-ago="inv.timeAgo"
+            :tags="[
+              { label: inv.game, color: '#ef4444', bgColor: 'rgba(239, 68, 68, 0.15)' },
+              { label: inv.rank, color: '#a855f7', bgColor: 'rgba(168, 85, 247, 0.15)' },
+              { label: inv.region, color: 'rgba(255,255,255,0.6)', bgColor: 'rgba(255,255,255,0.08)' },
+            ]"
+            :time-ago="inv.sentAgo"
             :avatar-initial="inv.avatarInitial"
             :avatar-color="inv.avatarColor"
-            @accept="() => {}"
-            @decline="() => {}"
+            @accept="store.updateInvitationStatus(inv.id, 'accepted')"
+            @decline="store.updateInvitationStatus(inv.id, 'declined')"
           />
         </div>
 
@@ -134,12 +144,25 @@
       </div>
     </div>
 
+    <!-- Fallback / Other Tabs -->
+    <div v-else class="dashboard-page__content" style="padding: 40px; text-align: center; color: rgba(255,255,255,0.6);">
+      <h2>{{ activeTab }}</h2>
+      <p style="margin-top: 8px;">Section under active development.</p>
+    </div>
+
     <!-- Send Invite Modal -->
     <DashboardSendInviteModal
       :is-open="isInviteModalOpen"
       :recipient="selectedRecipient"
       @close="isInviteModalOpen = false"
       @send="handleSendInvite"
+    />
+
+    <!-- Game Match Launch Lobby Modal -->
+    <DashboardMatchLobbyModal
+      :is-open="!!store.activeLobby"
+      :lobby="store.activeLobby"
+      @close="store.closeLobby()"
     />
 
     <!-- Toast Notification for Sent Invites -->
@@ -166,6 +189,7 @@ import { useDashboardStore, type TeammateCard } from '~/stores/dashboard'
 import { useAuthStore } from '~/stores/auth'
 import { useProfileStore } from '~/stores/profile'
 import DashboardSendInviteModal, { type TeammateRecipient } from '~/components/dashboard/SendInviteModal.vue'
+import DashboardMatchLobbyModal from '~/components/dashboard/MatchLobbyModal.vue'
 
 const store = useDashboardStore()
 const authStore = useAuthStore()
@@ -174,8 +198,15 @@ const profileStore = useProfileStore()
 const isInviteModalOpen = ref(false)
 const selectedRecipient = ref<TeammateRecipient | null>(null)
 
+const activeTab = computed(() => {
+  return store.navTabs.find((t) => t.active)?.label || 'Find Teammates'
+})
+
 onMounted(() => {
   profileStore.init()
+  store.fetchDashboard()
+  store.fetchInvitations()
+  store.fetchPublicProfiles()
 })
 
 function openInviteModal(mate: TeammateCard) {
