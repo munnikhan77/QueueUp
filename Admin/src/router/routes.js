@@ -1,15 +1,27 @@
 const routes = [
+  // Login (with minimal layout for q-page)
   {
-    path: '/',
-    component: () => import('@/layouts/MainLayout.vue'),
+    path: '/login',
+    component: () => import('@/layouts/AuthLayout.vue'),
     children: [
-      { path: '', component: () => import('@/pages/IndexPage.vue') },
-      { path: 'second', component: () => import('@/pages/SecondPage.vue') },
+      { path: '', component: () => import('@/pages/LoginPage.vue') },
     ],
   },
 
-  // Always leave this as last one,
-  // but you can also remove it
+  // Admin panel (with layout + auth guard)
+  {
+    path: '/',
+    component: () => import('@/layouts/MainLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      { path: '',        component: () => import('@/pages/IndexPage.vue') },
+      { path: 'users',   component: () => import('@/pages/UsersPage.vue') },
+      { path: 'profiles',component: () => import('@/pages/ProfilesPage.vue') },
+      { path: 'matches', component: () => import('@/pages/MatchesPage.vue') },
+    ],
+  },
+
+  // 404
   {
     path: '/:catchAll(.*)*',
     component: () => import('@/pages/ErrorNotFound.vue'),
