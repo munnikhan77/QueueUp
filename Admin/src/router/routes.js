@@ -15,9 +15,11 @@ const routes = [
     meta: { requiresAuth: true },
     children: [
       { path: '',        component: () => import('@/pages/IndexPage.vue') },
+      { path: 'activity',component: () => import('@/pages/ActivityPage.vue') },
       { path: 'users',   component: () => import('@/pages/UsersPage.vue') },
       { path: 'profiles',component: () => import('@/pages/ProfilesPage.vue') },
       { path: 'matches', component: () => import('@/pages/MatchesPage.vue') },
+      { path: 'lobbies', component: () => import('@/pages/LobbiesPage.vue') },
     ],
   },
 

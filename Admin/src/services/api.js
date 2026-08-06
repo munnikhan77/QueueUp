@@ -58,4 +58,17 @@ export const api = {
   },
   updateMatchRequest: (id, data) => request('PUT', `/admin/match-requests/${id}`, data),
   deleteMatchRequest: (id) => request('DELETE', `/admin/match-requests/${id}`),
+
+  // Public Squad Lobbies
+  getLobbies: (params = {}) => {
+    const q = new URLSearchParams(params).toString()
+    return request('GET', `/admin/lobbies${q ? '?' + q : ''}`)
+  },
+  deleteLobby: (id) => request('DELETE', `/admin/lobbies/${id}`),
+
+  // Team Invitations
+  getInvitations: (params = {}) => {
+    const q = new URLSearchParams(params).toString()
+    return request('GET', `/admin/invitations${q ? '?' + q : ''}`)
+  },
 }

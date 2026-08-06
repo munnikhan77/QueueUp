@@ -113,6 +113,7 @@ const mgmtItems = [
   { to: '/users', icon: 'group', label: 'Users' },
   { to: '/profiles', icon: 'person_pin', label: 'Player Profiles' },
   { to: '/matches', icon: 'sports_esports', label: 'Match Requests' },
+  { to: '/lobbies', icon: 'groups', label: 'Squad Lobbies & Invites' },
 ]
 
 function handleLogout() {
@@ -185,45 +186,49 @@ function handleLogout() {
 }
 
 /* ── Drawer ── */
-.admin-drawer {
+:deep(.q-drawer),
+:deep(.q-drawer__content) {
   background: #0a0a12 !important;
-  border-right: 1px solid rgba(255,255,255,0.07) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 .admin-drawer__inner {
-  padding: 16px 8px;
+  padding: 16px 12px;
   height: 100%;
   display: flex;
   flex-direction: column;
+  background: #0a0a12;
 }
 
 .admin-drawer__section-label {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
   letter-spacing: 1.2px;
-  color: rgba(255,255,255,0.25);
+  color: rgba(255, 255, 255, 0.4);
   padding: 0 12px;
-  margin-bottom: 6px;
-  margin-top: 4px;
+  margin-bottom: 8px;
+  margin-top: 8px;
 }
 
 .admin-nav-item {
-  border-radius: 8px;
-  margin-bottom: 2px;
-  color: rgba(255,255,255,0.55);
-  font-size: 13px;
-  font-weight: 500;
-  min-height: 40px;
+  border-radius: 10px;
+  margin-bottom: 4px;
+  color: rgba(255, 255, 255, 0.7) !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  min-height: 42px;
+  transition: all 0.2s ease;
 }
 
 .admin-nav-item:hover {
-  background: rgba(255,255,255,0.05) !important;
-  color: #fff;
+  background: rgba(124, 58, 237, 0.15) !important;
+  color: #fff !important;
 }
 
 .admin-nav--active {
-  background: rgba(124,58,237,0.2) !important;
-  color: #a78bfa !important;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(99, 102, 241, 0.2)) !important;
+  color: #c4b5fd !important;
+  border: 1px solid rgba(167, 139, 250, 0.3);
 }
 
 .admin-drawer__footer {

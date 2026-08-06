@@ -66,6 +66,8 @@
         <q-btn to="/users" icon="group" label="Manage Users" flat class="quick-action-btn" no-caps />
         <q-btn to="/profiles" icon="person_pin" label="View Profiles" flat class="quick-action-btn" no-caps />
         <q-btn to="/matches" icon="sports_esports" label="Match Requests" flat class="quick-action-btn" no-caps />
+        <q-btn to="/lobbies" icon="groups" label="Squad Lobbies & Invites" flat class="quick-action-btn" no-caps />
+        <q-btn to="/activity" icon="timeline" label="Activity Log" flat class="quick-action-btn" no-caps />
       </div>
     </div>
   </q-page>
@@ -81,11 +83,11 @@ const stats = ref({})
 const statCards = computed(() => [
   { icon: '👥', label: 'Total Users',      value: stats.value.total_users ?? '—',         color: '#a78bfa', iconBg: 'rgba(124,58,237,0.15)' },
   { icon: '✅', label: 'Active Users',     value: stats.value.active_users ?? '—',        color: '#34d399', iconBg: 'rgba(16,185,129,0.15)' },
-  { icon: '🚫', label: 'Banned Users',     value: stats.value.banned_users ?? '—',        color: '#f87171', iconBg: 'rgba(239,68,68,0.15)' },
   { icon: '🎮', label: 'Player Profiles',  value: stats.value.total_profiles ?? '—',      color: '#60a5fa', iconBg: 'rgba(59,130,246,0.15)' },
+  { icon: '🔥', label: 'Public Lobbies',   value: stats.value.total_public_lobbies ?? '—', color: '#ec4899', iconBg: 'rgba(236,72,153,0.15)' },
+  { icon: '📩', label: 'Team Invitations', value: stats.value.total_invitations ?? '—',   color: '#a78bfa', iconBg: 'rgba(124,58,237,0.15)' },
   { icon: '⚔️', label: 'Match Requests',   value: stats.value.total_match_requests ?? '—', color: '#fbbf24', iconBg: 'rgba(234,179,8,0.15)' },
   { icon: '🟢', label: 'Open Matches',     value: stats.value.open_match_requests ?? '—', color: '#34d399', iconBg: 'rgba(16,185,129,0.15)' },
-  { icon: '📅', label: 'New Today',        value: stats.value.new_users_today ?? '—',     color: '#a78bfa', iconBg: 'rgba(124,58,237,0.15)' },
   { icon: '📈', label: 'New This Week',    value: stats.value.new_users_this_week ?? '—', color: '#fb923c', iconBg: 'rgba(249,115,22,0.15)' },
 ])
 
@@ -96,10 +98,10 @@ const weeklyData = [
 const maxWeekly = computed(() => Math.max(...weeklyData.map(d => d.users)))
 
 const breakdown = computed(() => [
-  { label: 'Active Users',    value: stats.value.active_users ?? '—',        color: '#34d399' },
-  { label: 'Banned Users',   value: stats.value.banned_users ?? '—',        color: '#f87171' },
-  { label: 'Open Matches',   value: stats.value.open_match_requests ?? '—', color: '#fbbf24' },
-  { label: 'Total Profiles', value: stats.value.total_profiles ?? '—',      color: '#60a5fa' },
+  { label: 'Active Users',      value: stats.value.active_users ?? '—',        color: '#34d399' },
+  { label: 'Public Lobbies',    value: stats.value.total_public_lobbies ?? '—', color: '#ec4899' },
+  { label: 'Team Invitations',  value: stats.value.total_invitations ?? '—',   color: '#a78bfa' },
+  { label: 'Open Matches',     value: stats.value.open_match_requests ?? '—', color: '#fbbf24' },
 ])
 
 async function loadStats() {
