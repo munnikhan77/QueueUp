@@ -44,6 +44,9 @@ class MatchRequestController extends Controller
             'message'      => 'nullable|string',
             'mic_required' => 'nullable|boolean',
             'region'       => 'nullable|string|max:255',
+            'platform'     => 'nullable|string|max:255',
+            'rank'         => 'nullable|string|max:255',
+            'skill_level'  => 'nullable|string|max:255',
         ]);
 
         $match = MatchRequest::create([
@@ -54,6 +57,9 @@ class MatchRequestController extends Controller
             'message'      => $validated['message'] ?? null,
             'mic_required' => $validated['mic_required'] ?? false,
             'region'       => $validated['region'] ?? 'NA',
+            'platform'     => $validated['platform'] ?? null,
+            'rank'         => $validated['rank'] ?? null,
+            'skill_level'  => $validated['skill_level'] ?? null,
             'status'       => 'open',
             'max_players'  => 3,
         ]);

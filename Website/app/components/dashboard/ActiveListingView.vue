@@ -4,29 +4,33 @@
     <div class="active-listing__sidebar">
       <div class="active-listing__profile-card">
         <div class="active-listing__avatar-wrap">
-          <div class="active-listing__avatar">P</div>
+          <div class="active-listing__avatar" :style="{ background: myAvatarColor }">{{ myAvatarInitial }}</div>
           <span class="active-listing__online-dot"></span>
         </div>
-        <h3 class="active-listing__username">piku786</h3>
+        <h3 class="active-listing__username">{{ myName }}</h3>
         <div class="active-listing__mic-status">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg v-if="post?.micRequired" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a3 3 0 0 0-3 3v4a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v1a7 7 0 0 1-14 0v-1"/>
+          </svg>
+          <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="1" y1="1" x2="23" y2="23"/>
             <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/>
             <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/>
             <line x1="12" y1="19" x2="12" y2="23"/>
             <line x1="8" y1="23" x2="16" y2="23"/>
           </svg>
-          Mic off
+          {{ post?.micRequired ? 'Mic on' : 'Mic off' }}
         </div>
 
-        <div class="active-listing__contacts">
-          <span class="active-listing__contacts-label">Contacts</span>
-          <div class="active-listing__contact-chip">
+        <div v-if="post?.discordInviteUrl" class="active-listing__contacts">
+          <span class="active-listing__contacts-label">Voice chat</span>
+          <a :href="post.discordInviteUrl" target="_blank" rel="noopener noreferrer" class="active-listing__contact-chip">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="#5865F2">
               <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/>
             </svg>
-            piku786
-          </div>
+            Connect
+          </a>
         </div>
       </div>
     </div>
@@ -43,7 +47,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
               <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H9v2H7v-2H5v-2h2V9h2v2h2v2zm4.5 1c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
             </svg>
-            {{ gameName || 'Apex Legends' }}
+            {{ post?.game || 'Your game' }}
           </div>
 
           <div class="active-listing__hero-actions">
@@ -51,13 +55,6 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <polyline points="9 14 4 9 9 4"/>
                 <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
-              </svg>
-            </button>
-            <button class="active-listing__icon-btn">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <circle cx="12" cy="5" r="2"/>
-                <circle cx="12" cy="12" r="2"/>
-                <circle cx="12" cy="19" r="2"/>
               </svg>
             </button>
           </div>
@@ -70,7 +67,7 @@
         <div class="active-listing__section">
           <h4 class="active-listing__section-title">Description</h4>
           <div class="active-listing__desc-box">
-            {{ description || 'CSE 405 Software Project Management - 2026 Summer 2 - Section B - IAUNPCSE 405 Software Project Management - 2026 Summer 2 - Section B - IAUNP' }}
+            {{ post?.message || 'Looking for teammates to play together!' }}
           </div>
         </div>
 
@@ -78,26 +75,29 @@
         <div class="active-listing__section">
           <div class="active-listing__section-header">
             <h4 class="active-listing__section-title">Sessions</h4>
-            <button class="active-listing__btn-add-session">+ Add new session</button>
           </div>
 
           <!-- Live Session Card -->
           <div class="active-listing__session-card">
             <div class="active-listing__session-top">
-              <span class="active-listing__live-badge">
+              <span v-if="post?.isLive" class="active-listing__live-badge">
                 <span class="active-listing__live-dot"></span> LIVE
               </span>
-              <span class="active-listing__timer">59:56 left</span>
+              <span v-else class="active-listing__live-badge active-listing__live-badge--filled">FULL</span>
             </div>
 
             <div class="active-listing__session-body">
               <div class="active-listing__slots">
-                <div class="active-listing__slot active-listing__slot--filled">P</div>
-                <div class="active-listing__slot active-listing__slot--empty">+</div>
-                <div class="active-listing__slot active-listing__slot--empty">+</div>
-                <div class="active-listing__slot active-listing__slot--empty">+</div>
+                <div
+                  v-for="member in (post?.members || [])"
+                  :key="member.userId"
+                  class="active-listing__slot active-listing__slot--filled"
+                  :style="{ background: member.color }"
+                  :title="member.name"
+                >{{ member.initial }}</div>
+                <div v-for="n in emptySlots" :key="'empty-' + n" class="active-listing__slot active-listing__slot--empty">+</div>
               </div>
-              <button class="active-listing__btn-manage">Manage</button>
+              <span class="active-listing__slot-count">{{ post?.spotsFilled || `0/${post?.maxPlayers || 3}` }}</span>
             </div>
           </div>
 
@@ -105,87 +105,30 @@
           <div class="active-listing__squad-box">
             <div class="active-listing__squad-header">
               <span class="active-listing__squad-title">Fill your squad</span>
-              <div class="active-listing__pagination">
-                <button class="active-listing__pag-btn">‹</button>
-                <span>1/7</span>
-                <button class="active-listing__pag-btn">›</button>
-              </div>
             </div>
 
             <!-- Candidate List -->
-            <div class="active-listing__candidates">
-              <!-- Candidate 1 -->
-              <div class="active-listing__candidate">
+            <div v-if="candidates.length" class="active-listing__candidates">
+              <div v-for="candidate in candidates" :key="candidate.userId" class="active-listing__candidate">
                 <div class="active-listing__candidate-left">
-                  <div class="active-listing__candidate-avatar active-listing__candidate-avatar--yellow">U</div>
+                  <div class="active-listing__candidate-avatar" :style="{ background: candidate.avatarColor }">{{ candidate.avatarInitial }}</div>
                   <div>
-                    <div class="active-listing__candidate-name">User6899</div>
-                    <span class="active-listing__candidate-pill">0 in common</span>
+                    <div class="active-listing__candidate-name">{{ candidate.name }}</div>
+                    <span class="active-listing__candidate-pill">{{ candidate.game }} · {{ candidate.rank }}</span>
                   </div>
                 </div>
                 <div class="active-listing__candidate-actions">
-                  <button class="active-listing__btn-eye">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                      <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                  </button>
-                  <button class="active-listing__btn-invite" @click="toggleInvite(1)">
-                    {{ invitedIds.includes(1) ? '✓ Invited' : '+ Invite' }}
-                  </button>
-                </div>
-              </div>
-
-              <!-- Candidate 2 -->
-              <div class="active-listing__candidate">
-                <div class="active-listing__candidate-left">
-                  <div class="active-listing__candidate-avatar active-listing__candidate-avatar--cyan">U</div>
-                  <div>
-                    <div class="active-listing__candidate-name">User6896</div>
-                    <span class="active-listing__candidate-pill">0 in common</span>
-                  </div>
-                </div>
-                <div class="active-listing__candidate-actions">
-                  <button class="active-listing__btn-eye">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                      <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                  </button>
-                  <button class="active-listing__btn-invite" @click="toggleInvite(2)">
-                    {{ invitedIds.includes(2) ? '✓ Invited' : '+ Invite' }}
-                  </button>
-                </div>
-              </div>
-
-              <!-- Candidate 3 -->
-              <div class="active-listing__candidate">
-                <div class="active-listing__candidate-left">
-                  <div class="active-listing__candidate-avatar active-listing__candidate-avatar--dark">
-                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed=SH1FT" alt="avatar" />
-                  </div>
-                  <div>
-                    <div class="active-listing__candidate-name">SH1FT 🇫🇮</div>
-                    <span class="active-listing__candidate-pill">0 in common</span>
-                  </div>
-                </div>
-                <div class="active-listing__candidate-actions">
-                  <button class="active-listing__btn-eye">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                      <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                  </button>
-                  <button class="active-listing__btn-invite" @click="toggleInvite(3)">
-                    {{ invitedIds.includes(3) ? '✓ Invited' : '+ Invite' }}
+                  <button
+                    class="active-listing__btn-invite"
+                    :disabled="isInvited(candidate.userId)"
+                    @click="inviteCandidate(candidate)"
+                  >
+                    {{ isInvited(candidate.userId) ? '✓ Invited' : '+ Invite' }}
                   </button>
                 </div>
               </div>
             </div>
-          </div>
-
-          <div class="active-listing__meta-footer">
-            Updated 1 second ago · Next bump 2:59:47
+            <p v-else class="active-listing__no-candidates">No other players found yet — check back soon.</p>
           </div>
         </div>
 
@@ -218,11 +161,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useAuthStore } from '~/stores/auth'
+import { useProfileStore } from '~/stores/profile'
+import { useDashboardStore } from '~/stores/dashboard'
 
-defineProps<{
-  gameName?: string
-  description?: string
+const props = defineProps<{
+  post?: any
   artworkUrl?: string
 }>()
 
@@ -230,14 +175,60 @@ defineEmits<{
   (e: 'back'): void
 }>()
 
-const commentText = ref('')
-const invitedIds = ref<number[]>([])
+const authStore = useAuthStore()
+const profileStore = useProfileStore()
+const store = useDashboardStore()
 
-function toggleInvite(id: number) {
-  const index = invitedIds.value.indexOf(id)
-  if (index > -1) invitedIds.value.splice(index, 1)
-  else invitedIds.value.push(id)
+const myName = computed(() => profileStore.profile.gamerTag || authStore.user?.username || 'You')
+const myAvatarInitial = computed(() => myName.value.charAt(0).toUpperCase())
+const myAvatarColor = computed(() => profileStore.profile.avatarColor || authStore.user?.avatarColor || '#0d9488')
+
+const emptySlots = computed(() => {
+  const total = props.post?.maxPlayers ?? 3
+  const filled = props.post?.members?.length ?? 0
+  return Math.max(0, total - filled)
+})
+
+// Real teammates (from the public profiles feed) who aren't already in this
+// squad and aren't the host, to invite into the listing.
+const candidates = computed(() => {
+  const memberIds = new Set((props.post?.members || []).map((m: any) => String(m.userId)))
+  const myId = authStore.user?.id
+  return store.teammates
+    .filter((t) => String(t.userId) !== String(myId) && !memberIds.has(String(t.userId)))
+    .slice(0, 6)
+    .map((t) => ({
+      userId: t.userId,
+      name: t.name,
+      game: t.game,
+      rank: t.rank,
+      avatarInitial: t.avatarInitial,
+      avatarColor: t.avatarColor,
+    }))
+})
+
+function isInvited(userId: number | string) {
+  return store.invitedPlayerIds.includes(userId)
 }
+
+function inviteCandidate(candidate: { userId: number | string; name: string }) {
+  if (!props.post) return
+  store.sendTeamInvite({
+    recipientId: candidate.userId,
+    recipientName: candidate.name,
+    game: props.post.game,
+    roleNeeded: props.post.roleNeeded || 'Flex',
+    gameMode: props.post.gameMode || 'Ranked',
+    message: props.post.message || 'Come join my squad!',
+    micRequired: !!props.post.micRequired,
+  })
+}
+
+onMounted(() => {
+  if (!store.teammates.length) store.fetchPublicProfiles()
+})
+
+const commentText = ref('')
 
 function postComment() {
   if (commentText.value.trim()) {
@@ -528,10 +519,22 @@ function postComment() {
   background: #22c55e;
 }
 
-.active-listing__timer {
+.active-listing__live-badge--filled {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.active-listing__slot-count {
   font-size: 13px;
   font-weight: 600;
-  color: #22c55e;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.active-listing__no-candidates {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.4);
+  padding: 8px 0;
 }
 
 .active-listing__session-body {

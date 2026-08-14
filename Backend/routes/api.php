@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MatchRequestController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TeamInvitationController;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,6 +26,9 @@ Route::prefix('auth')->group(function () {
 
 // Protected routes (requires valid Sanctum token)
 Route::middleware('auth:sanctum')->group(function () {
+
+    // Private channel authorization for Reverb/Echo (resolves to /api/broadcasting/auth)
+    Broadcast::routes();
 
     // Auth
     Route::prefix('auth')->group(function () {
@@ -50,6 +55,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index']);
+
+    // Chat / real-time messaging
+    Route::get('/conversations',                    [ChatController::class, 'index']);
+    Route::post('/conversations',                    [ChatController::class, 'store']);
+    Route::get('/conversations/{id}/messages',       [ChatController::class, 'messages']);
+    Route::post('/conversations/{id}/messages',      [ChatController::class, 'sendMessage']);
+    Route::post('/conversations/{id}/read',          [ChatController::class, 'markRead']);
 
     // Admin routes (additional admin guard inside controller)
     Route::prefix('admin')->group(function () {

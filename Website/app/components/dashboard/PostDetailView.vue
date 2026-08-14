@@ -34,7 +34,11 @@
             <span>{{ post.userSubtext || 'Russian' }}</span>
           </div>
         </div>
-        <button class="pdv__chat-btn" @click="$emit('start-chat', { name: post.userName, initial: post.userAvatarInitial || post.userName.charAt(0).toUpperCase(), avatarBg: post.userAvatarColor })">
+        <button
+          v-if="post.userId != null && String(post.userId) !== String(authStore.user?.id)"
+          class="pdv__chat-btn"
+          @click="$emit('start-chat', { userId: post.userId, name: post.userName, initial: post.userAvatarInitial || post.userName.charAt(0).toUpperCase(), avatarBg: post.userAvatarColor })"
+        >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
           </svg>
@@ -177,13 +181,16 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useDashboardStore } from '~/stores/dashboard'
+import { useAuthStore } from '~/stores/auth'
 
 const store = useDashboardStore()
+const authStore = useAuthStore()
 
 interface PostData {
   id: string | number
   game: string
   platform?: string
+  userId?: number | string
   userName: string
   userAvatarInitial?: string
   userAvatarColor?: string
@@ -207,7 +214,7 @@ interface PostData {
 const props = defineProps<{ post: PostData }>()
 const emit = defineEmits<{
   (e: 'back'): void
-  (e: 'start-chat', person: { name: string; initial: string; avatarBg?: string }): void
+  (e: 'start-chat', person: { userId: number | string; name: string; initial: string; avatarBg?: string }): void
 }>()
 
 const showSessionModal = ref(false)

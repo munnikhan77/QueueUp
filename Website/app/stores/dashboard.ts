@@ -3,6 +3,7 @@ import { useAuthStore } from './auth'
 
 export interface TeammateCard {
   id: number
+  userId: number | string
   name: string
   region: string
   role: string
@@ -132,65 +133,7 @@ export const useDashboardStore = defineStore('dashboard', {
     loading: false,
 
     // Received game requests (Card Type 1)
-    receivedInvitations: [
-      {
-        id: 101,
-        senderId: 12,
-        senderName: 'NightOwl_77',
-        avatarInitial: 'N',
-        avatarColor: '#7c3aed',
-        game: 'Valorant',
-        rank: 'Diamond',
-        rankColor: '#06b6d4',
-        region: 'NA',
-        roleNeeded: 'Controller',
-        gameMode: 'Ranked Competitive 5v5',
-        message: 'Looking for a 5th for Diamond rank push tonight! Need someone who can hold site.',
-        micRequired: true,
-        winRate: '61%',
-        reputation: 91,
-        sentAgo: '2m ago',
-        status: 'pending',
-      },
-      {
-        id: 102,
-        senderId: 14,
-        senderName: 'QuantumFrag',
-        avatarInitial: 'Q',
-        avatarColor: '#ef4444',
-        game: 'Call of Duty',
-        rank: 'Master',
-        rankColor: '#a855f7',
-        region: 'AS',
-        roleNeeded: 'Sniper',
-        gameMode: 'Warzone Ranked Squads',
-        message: 'Master rank lobby needing a dedicated long-range sniper. Must be on Discord.',
-        micRequired: true,
-        winRate: '62%',
-        reputation: 95,
-        sentAgo: '15m ago',
-        status: 'pending',
-      },
-      {
-        id: 103,
-        senderId: 15,
-        senderName: 'ZenithAce',
-        avatarInitial: 'Z',
-        avatarColor: '#10b981',
-        game: 'Valorant',
-        rank: 'Immortal',
-        rankColor: '#f43f5e',
-        region: 'NA',
-        roleNeeded: 'Initiator',
-        gameMode: 'Immortal Scrims',
-        message: 'High Immortal lobby scrim. Need Sova or Breach main for fast site executes.',
-        micRequired: true,
-        winRate: '66%',
-        reputation: 94,
-        sentAgo: '45m ago',
-        status: 'pending',
-      },
-    ] as ReceivedGameRequest[],
+    receivedInvitations: [] as ReceivedGameRequest[],
 
     // Sent team invitations tracking (Card Type 2 outgoing)
     sentInvitations: [
@@ -511,114 +454,11 @@ export const useDashboardStore = defineStore('dashboard', {
       },
     ] as ActivityItem[],
 
-    // Recommended feed posts matching design screenshot
-    recommendedPosts: [
-      {
-        id: 'post-1',
-        badgeText: 'Recommended post',
-        game: 'Apex Legends',
-        platform: 'PC',
-        userName: 'dimm332',
-        userAvatarInitial: 'D',
-        userAvatarColor: '#3b82f6',
-        userSubtext: '🎙️ RU',
-        message: 'Не играл в апекс с 14 сезона, собираюсь вернуться в игру.\nИщу тимейтов для фана и рейтинга, скилл не важен возраст тоже.',
-        tags: [
-          { label: 'Experienced', icon: '🎮' },
-          { label: 'Competitive', icon: '🏅' },
-          { label: 'Casual fun', icon: '🍕' },
-          { label: 'Skill improvement', icon: '🏋️' },
-          { label: 'Friendship', icon: '✌️' },
-        ],
-        scheduleDate: '16 Aug, 15:00',
-        duration: '4h',
-        spotsFilled: '2/3',
-        sentTimeAgo: '6 days ago',
-        commentCount: 3,
-        isLive: false,
-      },
-      {
-        id: 'post-2',
-        badgeText: 'Recommended post',
-        game: 'Apex Legends',
-        platform: 'PC',
-        isLive: true,
-        userName: 'Azryrissa 🇹🇷',
-        userAvatarInitial: 'A',
-        userAvatarColor: '#f97316',
-        userSubtext: '25 years · ♀ Female · 🎙️ EN, TR',
-        message: 'Idiots in the rank match That\'s why I\'m looking for solid staff',
-        tags: [
-          { label: 'Experienced', icon: '🎮' },
-          { label: 'Competitive', icon: '🏅' },
-          { label: 'Casual fun', icon: '🍕' },
-          { label: 'Friendship', icon: '✌️' },
-          { label: 'Helpful hero', icon: '⚔️' },
-          { label: 'BR', icon: '🎯' },
-        ],
-        scheduleDate: 'Today, 15:22',
-        duration: '35:12 left',
-        spotsFilled: '1/2',
-        sentTimeAgo: '5 hours ago',
-        commentCount: 3,
-      },
-      {
-        id: 'post-3',
-        badgeText: 'Recommended post',
-        game: 'Apex Legends',
-        platform: 'Playstation',
-        liveTimer: '2:42:33',
-        userName: 'ryn_air',
-        userAvatarInitial: 'R',
-        userAvatarColor: '#ec4899',
-        userSubtext: '🎙️ EN, NL',
-        message: 'looking for some one to play with chill and funny',
-        tags: [
-          { label: 'Experienced', icon: '🎮' },
-          { label: 'Competitive', icon: '🏅' },
-          { label: 'Casual fun', icon: '🍕' },
-          { label: 'Friendship', icon: '✌️' },
-          { label: 'Action seeker', icon: '💀' },
-          { label: 'BR', icon: '🎯' },
-        ],
-        scheduleDate: 'Today, 21:30',
-        duration: '4h',
-        spotsFilled: '1/2',
-        sentTimeAgo: '12 hours ago',
-      },
-    ],
+    // Real match requests fetched from the backend via fetchLfgPosts()
+    recommendedPosts: [] as any[],
   }),
 
   actions: {
-    simulateIncomingRequest(customData?: Partial<ReceivedGameRequest>) {
-      const newId = Date.now()
-      const names = ['Krypton_99', 'ValkyrieQueen', 'GhostRider', 'CyberSamurai']
-      const randomName = names[Math.floor(Math.random() * names.length)]
-
-      const newReq: ReceivedGameRequest = {
-        id: newId,
-        senderId: newId,
-        senderName: customData?.senderName || randomName,
-        avatarInitial: (customData?.senderName || randomName).charAt(0).toUpperCase(),
-        avatarColor: customData?.avatarColor || '#6366f1',
-        game: customData?.game || 'Apex Legends',
-        rank: customData?.rank || 'Platinum',
-        rankColor: '#3b82f6',
-        region: customData?.region || 'NA',
-        roleNeeded: customData?.roleNeeded || 'Flex',
-        gameMode: customData?.gameMode || 'Ranked BR',
-        message: customData?.message || 'Hey! Saw your listing on QueueUp, let\'s team up for ranked matches right now!',
-        micRequired: true,
-        winRate: '64%',
-        reputation: 92,
-        sentAgo: 'Just now',
-        status: 'pending',
-      }
-
-      this.receivedInvitations.unshift(newReq)
-      this.toastMessage = `📩 New invitation received from ${newReq.senderName}!`
-      setTimeout(() => { this.toastMessage = '' }, 4000)
-    },
     setUserListing(listing: Partial<UserListing>) {
       this.userListing = {
         game: listing.game || 'Apex Legends',
@@ -648,11 +488,7 @@ export const useDashboardStore = defineStore('dashboard', {
       if (authStore.token) {
         try {
           this.loading = true
-          const data = await $fetch<any>('http://localhost:8000/api/dashboard', {
-            headers: {
-              Authorization: `Bearer ${authStore.token}`,
-            },
-          })
+          const data = await useApi<any>('/dashboard')
 
           if (data) {
             if (data.welcomeDate) this.welcomeDate = data.welcomeDate
@@ -677,15 +513,12 @@ export const useDashboardStore = defineStore('dashboard', {
       if (authStore.token) {
         try {
           const query = game && game !== 'All Games' ? `?game=${encodeURIComponent(game)}` : ''
-          const profiles = await $fetch<any[]>(`http://localhost:8000/api/profiles/public${query}`, {
-            headers: {
-              Authorization: `Bearer ${authStore.token}`,
-            },
-          })
+          const profiles = await useApi<any[]>(`/profiles/public${query}`)
 
           if (Array.isArray(profiles) && profiles.length > 0) {
             this.teammates = profiles.map((p) => ({
               id: p.id,
+              userId: p.user_id ?? p.user?.id,
               name: p.gamer_tag || p.user?.username || 'Player',
               region: p.region || 'NA',
               role: p.primary_role || 'Flex',
@@ -723,11 +556,8 @@ export const useDashboardStore = defineStore('dashboard', {
       }
 
       try {
-        const response = await $fetch<any>('http://localhost:8000/api/invitations', {
+        const response = await useApi<any>('/invitations', {
           method: 'POST',
-          headers: {
-            Authorization: `Bearer ${authStore.token}`,
-          },
           body: {
             recipientId: invite.recipientId,
             game: invite.game,
@@ -780,13 +610,9 @@ export const useDashboardStore = defineStore('dashboard', {
       const authStore = useAuthStore()
       if (authStore.token) {
         try {
-          const data = await $fetch<any>('http://localhost:8000/api/invitations', {
-            headers: {
-              Authorization: `Bearer ${authStore.token}`,
-            },
-          })
+          const data = await useApi<any>('/invitations')
           if (data) {
-            if (Array.isArray(data.received) && data.received.length > 0) {
+            if (Array.isArray(data.received)) {
               this.receivedInvitations = data.received.map((inv: any) => {
                 const s = inv.sender || {}
                 const p = s.profile || {}
@@ -811,7 +637,7 @@ export const useDashboardStore = defineStore('dashboard', {
                 }
               })
             }
-            if (Array.isArray(data.sent) && data.sent.length > 0) {
+            if (Array.isArray(data.sent)) {
               this.sentInvitations = data.sent.map((inv: any) => {
                 const r = inv.recipient || {}
                 const p = r.profile || {}
@@ -846,11 +672,8 @@ export const useDashboardStore = defineStore('dashboard', {
       const authStore = useAuthStore()
       if (authStore.token) {
         try {
-          await $fetch(`http://localhost:8000/api/invitations/${id}`, {
+          await useApi(`/invitations/${id}`, {
             method: 'PUT',
-            headers: {
-              Authorization: `Bearer ${authStore.token}`,
-            },
             body: { status },
           })
         } catch (err) {
@@ -918,11 +741,8 @@ export const useDashboardStore = defineStore('dashboard', {
       const authStore = useAuthStore()
       if (authStore.token) {
         try {
-          await $fetch(`http://localhost:8000/api/invitations/${id}`, {
+          await useApi(`/invitations/${id}`, {
             method: 'DELETE',
-            headers: {
-              Authorization: `Bearer ${authStore.token}`,
-            },
           })
         } catch (err) {
           console.error('Failed to cancel invitation:', err)
@@ -961,11 +781,18 @@ export const useDashboardStore = defineStore('dashboard', {
         apiId: m.id,
         badgeText: 'Live LFG post',
         game: m.game || 'Apex Legends',
-        platform: p.platform || 'PC',
+        platform: m.platform || p.platform || 'PC',
+        rank: m.rank || p.rank || null,
+        skillLevel: m.skill_level || null,
+        gameMode: m.game_mode || null,
+        roleNeeded: m.role_needed || null,
+        micRequired: !!m.mic_required,
+        region: m.region || 'NA',
+        userId: u.id,
         userName: p.gamer_tag || u.username || 'Gamer',
         userAvatarInitial: (p.gamer_tag || u.username || 'G').charAt(0).toUpperCase(),
         userAvatarColor: p.avatar_color || '#7c3aed',
-        userSubtext: `${p.rank || 'Platinum'} · ${m.region || 'NA'}`,
+        userSubtext: `${m.rank || p.rank || 'Unranked'} · ${m.region || 'NA'}`,
         message: m.message || `Looking for ${m.role_needed} in ${m.game_mode}`,
         tags: [
           { label: m.role_needed || 'Flex', icon: '⚔️' },
@@ -987,12 +814,8 @@ export const useDashboardStore = defineStore('dashboard', {
 
     async fetchLfgPosts() {
       if (!import.meta.client) return
-      const authStore = useAuthStore()
       try {
-        const headers: Record<string, string> = {}
-        if (authStore.token) headers.Authorization = `Bearer ${authStore.token}`
-
-        const matches = await $fetch<any[]>('http://localhost:8000/api/matches', { headers })
+        const matches = await useApi<any[]>('/matches')
         if (Array.isArray(matches) && matches.length > 0) {
           const apiPosts = matches.map((m) => this.mapApiMatchToPost(m))
 
@@ -1019,15 +842,18 @@ export const useDashboardStore = defineStore('dashboard', {
       message: string
       micRequired: boolean
       region: string
+      platform?: string
+      rank?: string
+      skillLevel?: string
     }) {
       const authStore = useAuthStore()
       const profile = authStore.user
 
-      const localPost = {
+      const localPost: any = {
         id: `post-${Date.now()}`,
         badgeText: 'Your post',
         game: post.game,
-        platform: 'PC',
+        platform: post.platform || 'PC',
         userName: profile?.username || 'You',
         userAvatarInitial: (profile?.username || 'Y').charAt(0).toUpperCase(),
         userAvatarColor: profile?.avatarColor || '#6366f1',
@@ -1046,35 +872,57 @@ export const useDashboardStore = defineStore('dashboard', {
         isLive: true,
       }
 
-      this.recommendedPosts.unshift(localPost)
-
-      if (authStore.token) {
-        try {
-          const res = await $fetch<any>('http://localhost:8000/api/matches', {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${authStore.token}` },
-            body: {
-              game: post.game,
-              game_mode: post.gameMode,
-              role_needed: post.roleNeeded,
-              message: post.message,
-              mic_required: post.micRequired,
-              region: post.region,
-            },
-          })
-          if (res?.match) {
-            // Merge the real backend record (apiId, members, discord invite, …)
-            // onto the optimistic local post, keeping its original local id.
-            const { id, ...apiFields } = this.mapApiMatchToPost(res.match)
-            Object.assign(localPost, apiFields)
-          }
-        } catch (e) {
-          console.error('Backend post creation note:', e)
-        }
+      if (!authStore.token) {
+        this.toastMessage = '⚠️ You need to be signed in to publish a listing.'
+        setTimeout(() => { this.toastMessage = '' }, 4000)
+        return null
       }
 
-      this.toastMessage = '✨ LFG Post published successfully!'
-      setTimeout(() => { this.toastMessage = '' }, 4000)
+      this.recommendedPosts.unshift(localPost)
+
+      try {
+        const res = await useApi<any>('/matches', {
+          method: 'POST',
+          body: {
+            game: post.game,
+            game_mode: post.gameMode,
+            role_needed: post.roleNeeded,
+            message: post.message,
+            mic_required: post.micRequired,
+            region: post.region,
+            platform: post.platform,
+            rank: post.rank,
+            skill_level: post.skillLevel,
+          },
+        })
+
+        if (!res?.match) {
+          throw new Error('Backend did not return the created match request.')
+        }
+
+        // Merge the real backend record (apiId, members, discord invite, …)
+        // onto the optimistic local post, keeping its original local id.
+        const { id, ...apiFields } = this.mapApiMatchToPost(res.match)
+        Object.assign(localPost, apiFields)
+
+        this.toastMessage = '✨ LFG Post published successfully!'
+        setTimeout(() => { this.toastMessage = '' }, 4000)
+
+        return localPost
+      } catch (err: any) {
+        console.error('Failed to create LFG post:', err)
+
+        // Creation actually failed — don't leave a fake local-only post
+        // sitting in the feed pretending to be real.
+        const idx = this.recommendedPosts.findIndex((p: any) => p.id === localPost.id)
+        if (idx !== -1) this.recommendedPosts.splice(idx, 1)
+
+        const message = err?.response?._data?.message || err?.data?.message || err?.message || 'Failed to publish listing.'
+        this.toastMessage = `⚠️ ${message}`
+        setTimeout(() => { this.toastMessage = '' }, 4000)
+
+        return null
+      }
     },
 
     async joinLfgPost(postId: string | number): Promise<{ success: boolean; discordInviteUrl?: string | null }> {
@@ -1088,9 +936,8 @@ export const useDashboardStore = defineStore('dashboard', {
       }
 
       try {
-        const res = await $fetch<any>(`http://localhost:8000/api/matches/${p.apiId}/join`, {
+        const res = await useApi<any>(`/matches/${p.apiId}/join`, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${authStore.token}` },
         })
 
         if (res?.match) {
@@ -1116,9 +963,8 @@ export const useDashboardStore = defineStore('dashboard', {
       if (!p?.apiId || !authStore.token) return { success: false }
 
       try {
-        const res = await $fetch<any>(`http://localhost:8000/api/matches/${p.apiId}/leave`, {
+        const res = await useApi<any>(`/matches/${p.apiId}/leave`, {
           method: 'DELETE',
-          headers: { Authorization: `Bearer ${authStore.token}` },
         })
 
         if (res?.match) {

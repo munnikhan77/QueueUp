@@ -430,8 +430,7 @@
     <!-- Active Session Page View (after publishing & starting session) -->
     <DashboardActiveListingView
       v-if="isSubmitted"
-      :game-name="form.game"
-      :description="form.description"
+      :post="activeListingPost"
       :artwork-url="artworkUrl"
       @back="isSubmitted = false; currentStep = 1"
     />
@@ -439,7 +438,8 @@
     <!-- Listing Live Popup Modal -->
     <DashboardListingLiveModal
       :is-open="isLiveModalOpen"
-      @close="isLiveModalOpen = false; isSubmitted = true"
+      :is-submitting="isPublishing"
+      @close="isLiveModalOpen = false"
       @submit="handleModalSubmit"
     />
   </div>
@@ -668,13 +668,14 @@ function addLanguage(langName: string) {
 }
 
 const isLiveModalOpen = ref(false)
+const isPublishing = ref(false)
+const activeListingPost = ref<any>(null)
 
 function handlePublish() {
   isLiveModalOpen.value = true
 }
 
-function handleModalSubmit(data: any) {
-  const chosenPlatformRaw = form.platforms && form.platforms.length > 0 ? form.platforms[0] : 'Xbox'
+async function handleModalSubmit(data: any) {
   const platformMap: Record<string, string> = {
     playstation: 'PlayStation',
     xbox: 'Xbox',
@@ -682,24 +683,42 @@ function handleModalSubmit(data: any) {
     pc: 'PC',
     switch: 'Nintendo Switch',
   }
-  const chosenPlatform = platformMap[chosenPlatformRaw.toLowerCase()] || chosenPlatformRaw
+  const chosenPlatform = platformMap[form.platform?.toLowerCase()] || form.platform || 'PC'
 
-  store.setUserListing({
+  // Flavor fields with no dedicated backend column get folded into the
+  // description so they aren't silently dropped when the listing is saved.
+  const extras: string[] = []
+  if (form.goals.length) extras.push(`Goals: ${form.goals.join(', ')}`)
+  if (form.playstyle.length) extras.push(`Playstyle: ${form.playstyle.join(', ')}`)
+  if (form.favoriteLegend) extras.push(`Main: ${form.favoriteLegend}`)
+  if (form.languages.length) extras.push(`Languages: ${form.languages.join(', ')}`)
+
+  const baseDescription = form.description && form.description.trim()
+    ? form.description.trim()
+    : 'Looking for teammates to play together!'
+  const fullMessage = extras.length ? `${baseDescription}\n\n${extras.join(' · ')}` : baseDescription
+
+  isPublishing.value = true
+  const created = await store.addLfgPost({
     game: form.game || 'Apex Legends',
-    platform: chosenPlatform,
-    description: form.description && form.description.trim() ? form.description : 'Looking for teammates to play together!',
-    micRequired: form.micRequired,
-    rank: form.rank || 'Platinum',
     gameMode: form.gameMode || 'Ranked',
-    skill: form.skill || 'Gold',
-    date: data?.date || 'Today',
-    time: data?.startTime || 'Now',
-    isLive: true,
-    createdAtAgo: 'Just now',
+    roleNeeded: 'Flex',
+    message: fullMessage,
+    micRequired: form.hasMic,
+    region: form.region || 'NA',
+    platform: chosenPlatform,
+    rank: form.rank,
+    skillLevel: form.skill,
   })
+  isPublishing.value = false
+
+  // If it didn't actually save, keep the modal open so the error toast is
+  // visible and the user can retry instead of seeing a fake "live" screen.
+  if (!created) return
+
+  activeListingPost.value = created
   isLiveModalOpen.value = false
   isSubmitted.value = true
-  store.setActiveTab('My profile')
 }
 
 const matchedTeammates = computed(() => {

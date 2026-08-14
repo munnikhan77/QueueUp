@@ -12,6 +12,7 @@ class MatchRequest extends Model
     protected $fillable = [
         'user_id', 'game', 'game_mode', 'role_needed', 'message',
         'mic_required', 'region', 'status', 'max_players',
+        'platform', 'rank', 'skill_level',
         'discord_channel_id', 'discord_invite_url',
     ];
 

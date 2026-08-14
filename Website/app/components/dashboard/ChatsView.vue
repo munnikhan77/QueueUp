@@ -1,20 +1,6 @@
 <template>
   <div class="chats-container">
     <!-- Top Mobile Promo Banner -->
-    <div v-if="showBanner" class="chats-banner">
-      <div class="chats-banner__left">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <polygon points="5 3 19 12 5 21 5 3"/>
-        </svg>
-        <span>Chat and get instant notifications - install the QueueUp app for Android.</span>
-      </div>
-      <div class="chats-banner__right">
-        <button class="chats-banner__btn-download">Download</button>
-        <button class="chats-banner__btn-close" @click="showBanner = false" aria-label="Dismiss">
-          ✕
-        </button>
-      </div>
-    </div>
 
     <!-- Main Chats Grid Layout -->
     <div class="chats-layout">
@@ -22,122 +8,113 @@
       <div class="chats-sidebar">
         <h2 class="chats-sidebar__title">Chats</h2>
 
-        <div class="chats-list">
+        <div v-if="chatStore.loadingConversations" class="chats-empty-state">Loading chats…</div>
+        <div v-else-if="chatStore.conversations.length === 0" class="chats-empty-state">
+          No conversations yet. Message someone from a squad post to start one.
+        </div>
+        <div v-else class="chats-list">
           <div
-            v-for="chat in chats"
+            v-for="chat in chatStore.conversations"
             :key="chat.id"
             class="chats-item"
-            :class="{ 'chats-item--active': selectedChatId === chat.id }"
-            @click="selectedChatId = chat.id"
+            :class="{ 'chats-item--active': chatStore.activeConversationId === chat.id }"
+            @click="chatStore.openConversation(chat.id)"
           >
             <div class="chats-item__avatar-wrap">
               <div
                 class="chats-item__avatar"
-                :style="{ background: chat.avatarBg || '#10b981' }"
+                :style="{ background: chat.otherUser?.color || '#10b981' }"
               >
-                <img v-if="chat.avatarImg" :src="chat.avatarImg" :alt="chat.name" />
-                <span v-else>{{ chat.initial }}</span>
+                <span>{{ chat.otherUser?.initial || '?' }}</span>
               </div>
-              <span v-if="chat.isOnline" class="chats-item__online-dot"></span>
             </div>
 
             <div class="chats-item__info">
               <div class="chats-item__top">
-                <span class="chats-item__name">{{ chat.name }}</span>
-                <span class="chats-item__time">{{ chat.lastTime }}</span>
+                <span class="chats-item__name">{{ chat.otherUser?.name || 'Unknown' }}</span>
+                <span class="chats-item__time">{{ formatTime(chat.lastMessageAt) }}</span>
               </div>
-              <p class="chats-item__msg">{{ chat.lastMessage }}</p>
+              <p class="chats-item__msg">{{ chat.lastMessage || 'Say hello 👋' }}</p>
             </div>
+
+            <span v-if="chat.unreadCount > 0" class="chats-item__unread-badge">{{ chat.unreadCount }}</span>
           </div>
         </div>
       </div>
 
       <!-- Right Active Chat View -->
       <div class="chats-main">
-        <!-- Active Chat Header -->
-        <div class="chats-header">
-          <div class="chats-header__left">
-            <div class="chats-item__avatar-wrap">
-              <div
-                class="chats-item__avatar"
-                :style="{ background: activeChat?.avatarBg || '#10b981' }"
-              >
-                <img v-if="activeChat?.avatarImg" :src="activeChat.avatarImg" :alt="activeChat.name" />
-                <span v-else>{{ activeChat?.initial }}</span>
+        <template v-if="activeChat">
+          <!-- Active Chat Header -->
+          <div class="chats-header">
+            <div class="chats-header__left">
+              <div class="chats-item__avatar-wrap">
+                <div
+                  class="chats-item__avatar"
+                  :style="{ background: activeChat.otherUser?.color || '#10b981' }"
+                >
+                  <span>{{ activeChat.otherUser?.initial || '?' }}</span>
+                </div>
               </div>
-              <span v-if="activeChat?.isOnline" class="chats-item__online-dot"></span>
-            </div>
-            <div>
-              <div class="chats-header__name">{{ activeChat?.name }}</div>
-              <div class="chats-header__status">{{ activeChat?.isOnline ? 'Online' : 'Offline' }}</div>
+              <div>
+                <div class="chats-header__name">{{ activeChat.otherUser?.name || 'Unknown' }}</div>
+              </div>
             </div>
           </div>
 
-          <div class="chats-header__actions">
-            <button class="chats-header__action-btn" title="Start Voice Call">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-              </svg>
-            </button>
-            <button class="chats-header__action-btn" title="Options">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                <circle cx="12" cy="5" r="2"/>
-                <circle cx="12" cy="12" r="2"/>
-                <circle cx="12" cy="19" r="2"/>
-              </svg>
-            </button>
-          </div>
-        </div>
+          <!-- Chat Messages Area -->
+          <div ref="messagesEl" class="chats-messages">
+            <div v-if="chatStore.loadingMessages" class="chats-empty-state">Loading messages…</div>
+            <div v-else-if="chatStore.activeMessages.length === 0" class="chats-empty-state">
+              No messages yet — say hello!
+            </div>
 
-        <!-- Chat Messages Area -->
-        <div class="chats-messages">
-          <!-- Date Divider -->
-          <div class="chats-date-divider">
-            <span>SAT, AUG 8</span>
-          </div>
-
-          <!-- Messages Stream -->
-          <div
-            v-for="msg in activeMessages"
-            :key="msg.id"
-            class="chats-bubble-wrap"
-            :class="{ 'chats-bubble-wrap--sent': msg.isMine }"
-          >
+            <!-- Messages Stream -->
             <div
-              v-if="!msg.isMine"
-              class="chats-item__avatar chats-bubble-avatar"
-              :style="{ background: activeChat?.avatarBg || '#10b981' }"
+              v-for="msg in chatStore.activeMessages"
+              :key="msg.id"
+              class="chats-bubble-wrap"
+              :class="{ 'chats-bubble-wrap--sent': msg.isMine }"
             >
-              <span>{{ activeChat?.initial }}</span>
-            </div>
+              <div
+                v-if="!msg.isMine"
+                class="chats-item__avatar chats-bubble-avatar"
+                :style="{ background: msg.sender.color || '#10b981' }"
+              >
+                <span>{{ msg.sender.initial }}</span>
+              </div>
 
-            <div class="chats-bubble" :class="{ 'chats-bubble--mine': msg.isMine }">
-              <div class="chats-bubble__text">{{ msg.text }}</div>
-              <div class="chats-bubble__time">{{ msg.time }}</div>
+              <div class="chats-bubble" :class="{ 'chats-bubble--mine': msg.isMine }">
+                <div class="chats-bubble__text">{{ msg.body }}</div>
+                <div class="chats-bubble__time">{{ formatTime(msg.createdAt) }}</div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Bottom Message Input -->
-        <div class="chats-input-area">
-          <div class="chats-input-wrap">
-            <input
-              type="text"
-              v-model="newMessage"
-              placeholder="Type your message..."
-              class="chats-input"
-              @keyup.enter="sendMessage"
-            />
-            <div class="chats-input-actions">
-              <button class="chats-input-btn" title="Emoji">😀</button>
-              <button class="chats-send-btn" @click="sendMessage" title="Send">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <line x1="22" y1="2" x2="11" y2="13"/>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                </svg>
-              </button>
+          <!-- Bottom Message Input -->
+          <div class="chats-input-area">
+            <div class="chats-input-wrap">
+              <input
+                type="text"
+                v-model="newMessage"
+                placeholder="Type your message..."
+                class="chats-input"
+                @keyup.enter="sendMessage"
+              />
+              <div class="chats-input-actions">
+                <button class="chats-send-btn" @click="sendMessage" title="Send">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
+        </template>
+
+        <div v-else class="chats-empty-main">
+          Select a conversation to start chatting.
         </div>
       </div>
     </div>
@@ -145,124 +122,60 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { useChatStore } from '~/stores/chat'
 
 const props = defineProps<{
-  openChatWith?: { name: string; initial: string; avatarBg?: string } | null
+  // Real user id to open (or start) a conversation with.
+  openChatWith?: { userId: number | string; name: string; initial: string; avatarBg?: string } | null
 }>()
 
-const showBanner = ref(true)
-const selectedChatId = ref(1)
+const chatStore = useChatStore()
 const newMessage = ref('')
+const messagesEl = ref<HTMLElement | null>(null)
 
-interface ChatItem {
-  id: number
-  name: string
-  initial: string
-  avatarBg?: string
-  avatarImg?: string
-  lastTime: string
-  lastMessage: string
-  isOnline: boolean
+const activeChat = computed(() =>
+  chatStore.conversations.find((c) => c.id === chatStore.activeConversationId) || null
+)
+
+function formatTime(iso: string | null) {
+  if (!iso) return ''
+  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
-interface Message {
-  id: number
-  chatId: number
-  text: string
-  time: string
-  isMine: boolean
+async function scrollToBottom() {
+  await nextTick()
+  if (messagesEl.value) messagesEl.value.scrollTop = messagesEl.value.scrollHeight
 }
 
-const chats = ref<ChatItem[]>([
-  {
-    id: 1,
-    name: 'Laoui',
-    initial: 'L',
-    avatarBg: '#22c55e',
-    lastTime: 'now',
-    lastMessage: 'what rank are u',
-    isOnline: true,
-  },
-  {
-    id: 2,
-    name: 'helioso69',
-    initial: 'H',
-    avatarImg: 'https://api.dicebear.com/7.x/bottts/svg?seed=helioso69',
-    lastTime: 'Aug 6',
-    lastMessage: 'Hi hero',
-    isOnline: false,
-  },
-])
-
-const messages = ref<Message[]>([
-  {
-    id: 101,
-    chatId: 1,
-    text: 'what rank are u',
-    time: '23:41',
-    isMine: false,
-  },
-])
-
-const activeChat = computed(() => {
-  return chats.value.find((c) => c.id === selectedChatId.value)
-})
-
-const activeMessages = computed(() => {
-  return messages.value.filter((m) => m.chatId === selectedChatId.value)
-})
-
-function sendMessage() {
-  if (!newMessage.value.trim()) return
-
-  const now = new Date()
-  const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
-
-  messages.value.push({
-    id: Date.now(),
-    chatId: selectedChatId.value,
-    text: newMessage.value.trim(),
-    time: timeStr,
-    isMine: true,
-  })
-
-  // Update last message preview
-  const chat = chats.value.find((c) => c.id === selectedChatId.value)
-  if (chat) {
-    chat.lastMessage = newMessage.value.trim()
-    chat.lastTime = 'now'
-  }
-
+async function sendMessage() {
+  const body = newMessage.value.trim()
+  if (!body) return
   newMessage.value = ''
+  await chatStore.sendMessage(body)
+  scrollToBottom()
 }
 
-// Auto-open chat with a specific person when prop is set
-function injectChatWith(person: { name: string; initial: string; avatarBg?: string }) {
-  const existing = chats.value.find((c) => c.name === person.name)
-  if (existing) {
-    selectedChatId.value = existing.id
-    return
-  }
-  const newId = Date.now()
-  chats.value.unshift({
-    id: newId,
-    name: person.name,
-    initial: person.initial,
-    avatarBg: person.avatarBg || '#6366f1',
-    lastTime: 'now',
-    lastMessage: '',
-    isOnline: true,
-  })
-  selectedChatId.value = newId
+// Open (or start) a conversation with a specific real user when requested
+// from elsewhere in the dashboard (e.g. the "Chat" button on a squad post).
+async function injectChatWith(person: { userId: number | string; name: string; initial: string; avatarBg?: string }) {
+  await chatStore.startConversationWith(person.userId)
+  scrollToBottom()
 }
 
-onMounted(() => {
-  if (props.openChatWith) injectChatWith(props.openChatWith)
+watch(() => chatStore.activeMessages.length, () => scrollToBottom())
+
+onMounted(async () => {
+  await chatStore.fetchConversations()
+  if (props.openChatWith) await injectChatWith(props.openChatWith)
 })
 
 watch(() => props.openChatWith, (val) => {
   if (val) injectChatWith(val)
+})
+
+onBeforeUnmount(() => {
+  chatStore.closeActiveConversation()
 })
 </script>
 
@@ -451,6 +364,38 @@ watch(() => props.openChatWith, (val) => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.chats-item__unread-badge {
+  flex-shrink: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #4044ed;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Empty / loading states ───────────────────────────── */
+.chats-empty-state {
+  padding: 20px 8px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.35);
+  text-align: center;
+}
+
+.chats-empty-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 13.5px;
 }
 
 /* ── Right Active Chat Main ──────────────────────────── */

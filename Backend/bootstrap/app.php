@@ -10,10 +10,16 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
+        channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // This is an API-only backend with no web-based login page, so there's
+        // no "login" route to redirect guests to. Without this, Laravel's
+        // default guest-redirect tries route('login'), which doesn't exist,
+        // and crashes with a 500 (RouteNotFoundException) instead of a clean
+        // 401 whenever a request doesn't explicitly ask for JSON.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

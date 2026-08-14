@@ -385,6 +385,8 @@
 </template>
 
 <script setup lang="ts">
+definePageMeta({ middleware: 'auth' })
+
 import { computed, onMounted } from 'vue'
 import {
   useProfileStore,

@@ -223,7 +223,9 @@ class AuthController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        // Revoke every token for this user, not just the one used for this
+        // request — logging out ends every active session/device.
+        $request->user()->tokens()->delete();
 
         return response()->json([
             'message' => 'Logged out successfully.',

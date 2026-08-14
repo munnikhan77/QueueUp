@@ -44,9 +44,6 @@
                   </svg>
                   Create Post
                 </button>
-                <button class="dashboard-page__sim-btn" @click="store.simulateIncomingRequest()" title="Simulate another person sending you an invite">
-                  + Simulate Received Invite
-                </button>
               </div>
             </div>
 
@@ -277,6 +274,8 @@
 </template>
 
 <script setup lang="ts">
+definePageMeta({ middleware: 'auth' })
+
 import { ref, computed, reactive, onMounted } from 'vue'
 import { useDashboardStore, type TeammateCard } from '~/stores/dashboard'
 import { useAuthStore } from '~/stores/auth'
@@ -294,7 +293,7 @@ const route = useRoute()
 const isInviteModalOpen = ref(false)
 const selectedRecipient = ref<TeammateRecipient | null>(null)
 const selectedPost = ref<any>(null)
-const pendingChatPerson = ref<{ name: string; initial: string; avatarBg?: string } | null>(null)
+const pendingChatPerson = ref<{ userId: number | string; name: string; initial: string; avatarBg?: string } | null>(null)
 const showWelcomeModal = ref(false)
 
 // Dynamic Search & Filters for Home Feed
@@ -354,7 +353,7 @@ onMounted(() => {
 async function submitCreatePost() {
   if (!newPostForm.message.trim()) return
 
-  await store.addLfgPost({
+  const created = await store.addLfgPost({
     game: newPostForm.game,
     gameMode: newPostForm.gameMode,
     roleNeeded: newPostForm.roleNeeded,
@@ -363,14 +362,16 @@ async function submitCreatePost() {
     region: newPostForm.region,
   })
 
-  // Reset form & close modal
-  newPostForm.message = ''
-  showCreatePostModal.value = false
+  if (created) {
+    // Reset form & close modal only once it's actually saved.
+    newPostForm.message = ''
+    showCreatePostModal.value = false
+  }
 }
 
 function openInviteModal(mate: TeammateCard) {
   selectedRecipient.value = {
-    id: mate.id,
+    id: mate.userId,
     name: mate.name,
     region: mate.region,
     role: mate.role,
@@ -464,7 +465,7 @@ function handleViewPost(postId: string | number) {
   }
 }
 
-function handleStartChat(person: { name: string; initial: string; avatarBg?: string }) {
+function handleStartChat(person: { userId: number | string; name: string; initial: string; avatarBg?: string }) {
   pendingChatPerson.value = person
   selectedPost.value = null
   store.setActiveTab('Chats')
@@ -507,30 +508,6 @@ useHead({
   font-weight: 700;
   color: #ffffff;
   letter-spacing: -0.2px;
-}
-
-.dashboard-page__sim-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(99, 102, 241, 0.12);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  color: #818cf8;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-}
-
-.dashboard-page__sim-btn:hover {
-  background: rgba(99, 102, 241, 0.22);
-  color: #a5b4fc;
-  border-color: rgba(99, 102, 241, 0.5);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
 }
 
 .dashboard-page__feed-list {

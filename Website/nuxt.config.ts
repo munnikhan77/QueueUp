@@ -4,6 +4,15 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: ['@pinia/nuxt'],
   css: ['~/assets/css/main.css'],
+  runtimeConfig: {
+    public: {
+      apiBase: 'http://localhost:8000',
+      reverbAppKey: 'jh9xstnrbdd8vvjbtcs5',
+      reverbHost: 'localhost',
+      reverbPort: 8080,
+      reverbScheme: 'http',
+    },
+  },
   app: {
     head: {
       title: 'QueueUp — Find Your Squad. Queue Up. Play Better.',

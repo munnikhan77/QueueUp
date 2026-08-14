@@ -60,7 +60,7 @@ export const useAuthStore = defineStore('auth', {
       this.error = ''
 
       try {
-        const response = await $fetch<any>('http://localhost:8000/api/auth/register', {
+        const response = await useApi<any>('/auth/register', {
           method: 'POST',
           body: {
             name: username,
@@ -86,7 +86,7 @@ export const useAuthStore = defineStore('auth', {
       this.error = ''
 
       try {
-        const response = await $fetch<any>('http://localhost:8000/api/auth/login', {
+        const response = await useApi<any>('/auth/login', {
           method: 'POST',
           body: {
             login: loginInput,
@@ -107,14 +107,20 @@ export const useAuthStore = defineStore('auth', {
     async logout() {
       if (this.token) {
         try {
-          await $fetch('http://localhost:8000/api/auth/logout', { 
-            method: 'POST', 
-            headers: { Authorization: `Bearer ${this.token}` } 
-          })
+          // Revokes every token for this user server-side, not just the one
+          // this tab is holding — logging out ends every active session.
+          await useApi('/auth/logout', { method: 'POST' })
         } catch (e) {
-          // Ignore
+          // Token may already be invalid/expired — still clear local state below.
         }
       }
+      this.forceLogout()
+    },
+
+    // Clears the local session only, without calling the backend. Used when
+    // a request comes back 401 (token already invalid/expired/revoked) so we
+    // don't loop trying to hit an API we know will reject us.
+    forceLogout() {
       this.user = null
       this.token = null
       this.isAuthenticated = false

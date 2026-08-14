@@ -67,6 +67,13 @@ class User extends Authenticatable
         return $this->hasMany(\App\Models\MatchRequest::class);
     }
 
+    public function conversations()
+    {
+        return $this->belongsToMany(\App\Models\Conversation::class)
+            ->withPivot('last_read_message_id')
+            ->withTimestamps();
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

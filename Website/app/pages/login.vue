@@ -216,7 +216,8 @@ async function handleSignIn() {
   const success = await authStore.login(email.value.trim(), password.value.trim())
   if (success) {
     dashboardStore.setActiveTab('Home')
-    navigateTo('/dashboard')
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
+    navigateTo(redirect)
   }
 }
 
