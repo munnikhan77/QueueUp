@@ -1,10 +1,12 @@
 import { defineStore } from 'pinia'
 
 export interface AuthUser {
-  id: string
+  id: string | number
   name: string
   username: string
   email: string
+  avatar?: string
+  provider?: string
   avatarInitial?: string
   avatarColor?: string
 }
@@ -35,6 +37,24 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
+    setSession(token: string, user: AuthUser) {
+      const colors = ['#7c3aed', '#6366f1', '#06b6d4', '#10b981', '#f97316', '#ef4444', '#a855f7']
+      const randomColor = colors[Math.floor(Math.random() * colors.length)]
+
+      this.token = token
+      this.user = {
+        ...user,
+        avatarInitial: (user.username || user.name || 'U').charAt(0).toUpperCase(),
+        avatarColor: user.avatarColor || randomColor
+      }
+      this.isAuthenticated = true
+
+      if (import.meta.client) {
+        localStorage.setItem('queueup_token', token)
+        localStorage.setItem('queueup_user', JSON.stringify(this.user))
+      }
+    },
+
     async signup(username: string, email: string, password: string) {
       this.isLoading = true
       this.error = ''
@@ -43,7 +63,7 @@ export const useAuthStore = defineStore('auth', {
         const response = await $fetch<any>('http://localhost:8000/api/auth/register', {
           method: 'POST',
           body: {
-            name: username, // Map username to name since the frontend only asks for username
+            name: username,
             username: username,
             email: email,
             password: password,
@@ -51,22 +71,7 @@ export const useAuthStore = defineStore('auth', {
           }
         })
 
-        const colors = ['#7c3aed', '#6366f1', '#06b6d4', '#10b981', '#f97316', '#ef4444', '#a855f7']
-        const randomColor = colors[Math.floor(Math.random() * colors.length)]
-
-        this.user = {
-          ...response.user,
-          avatarInitial: response.user.username.charAt(0).toUpperCase(),
-          avatarColor: randomColor
-        }
-        this.token = response.token
-        this.isAuthenticated = true
-        
-        if (import.meta.client) {
-          localStorage.setItem('queueup_token', this.token as string)
-          localStorage.setItem('queueup_user', JSON.stringify(this.user))
-        }
-        
+        this.setSession(response.token, response.user)
         this.isLoading = false
         return true
       } catch (err: any) {
@@ -76,41 +81,24 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
-    async login(username: string, password: string) {
+    async login(loginInput: string, password: string) {
       this.isLoading = true
       this.error = ''
 
       try {
-        // The API currently accepts email, so we assume username here is the email from the frontend
-        // If frontend passes username, we'd need to modify Laravel API to accept either email or username
         const response = await $fetch<any>('http://localhost:8000/api/auth/login', {
           method: 'POST',
           body: {
-            email: username, // Frontend form uses "username" field but they type email sometimes
+            login: loginInput,
             password: password,
           }
         })
-        
-        const colors = ['#7c3aed', '#6366f1', '#06b6d4', '#10b981', '#f97316', '#ef4444', '#a855f7']
-        const randomColor = colors[Math.floor(Math.random() * colors.length)]
 
-        this.user = {
-          ...response.user,
-          avatarInitial: response.user.username.charAt(0).toUpperCase(),
-          avatarColor: randomColor
-        }
-        this.token = response.token
-        this.isAuthenticated = true
-        
-        if (import.meta.client) {
-          localStorage.setItem('queueup_token', this.token as string)
-          localStorage.setItem('queueup_user', JSON.stringify(this.user))
-        }
-        
+        this.setSession(response.token, response.user)
         this.isLoading = false
         return true
       } catch (err: any) {
-        this.error = err.response?._data?.message || 'Invalid credentials'
+        this.error = err.response?._data?.message || 'Invalid login credentials'
         this.isLoading = false
         return false
       }

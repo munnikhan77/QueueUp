@@ -16,8 +16,10 @@ use Illuminate\Support\Facades\Route;
 
 // Public auth routes
 Route::prefix('auth')->group(function () {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login',    [AuthController::class, 'login']);
+    Route::post('/register',           [AuthController::class, 'register']);
+    Route::post('/login',              [AuthController::class, 'login']);
+    Route::get('/{provider}/redirect', [AuthController::class, 'redirectToProvider']);
+    Route::get('/{provider}/callback', [AuthController::class, 'handleProviderCallback']);
 });
 
 // Protected routes (requires valid Sanctum token)
@@ -38,6 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/matches',          [MatchRequestController::class, 'index']);
     Route::post('/matches',         [MatchRequestController::class, 'store']);
     Route::post('/matches/{id}/join',[MatchRequestController::class, 'join']);
+    Route::delete('/matches/{id}/leave', [MatchRequestController::class, 'leave']);
 
     // Team Invitations
     Route::get('/invitations',              [TeamInvitationController::class, 'index']);

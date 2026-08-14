@@ -25,6 +25,14 @@ class User extends Authenticatable
         'role',
         'status',
         'last_login_at',
+        'provider',
+        'provider_id',
+        'google_id',
+        'discord_id',
+        'steam_id',
+        'epic_id',
+        'riot_id',
+        'avatar',
     ];
 
     /**

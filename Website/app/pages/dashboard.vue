@@ -1,8 +1,7 @@
 <template>
   <div class="dashboard-page">
-    <!-- Dashboard Navigation -->
+    <!-- Top Navbar -->
     <DashboardNav
-      :tabs="store.navTabs"
       :username="activeGamerTag"
       :avatar-initial="activeAvatarInitial"
       :avatar-color="activeAvatarColor"
@@ -11,144 +10,172 @@
       @logout="handleLogout"
     />
 
-    <!-- Main Content: Find Teammates (Matchmaker View) -->
-    <DashboardFindTeammatesView
-      v-if="activeTab === 'Find Teammates'"
-      @open-invite="openInviteModal"
-    />
+    <!-- Dashboard Content Layout (Left Sidebar + Main Body) -->
+    <div class="dashboard-page__layout">
+      <!-- Left Vertical Sidebar -->
+      <DashboardSidebar
+        :tabs="store.navTabs"
+        @tab-click="handleTabClick"
+      />
 
-    <!-- Main Content: Dashboard Overview -->
-    <div v-else-if="activeTab === 'Dashboard'" class="dashboard-page__content">
-      <!-- Left Column -->
-      <div class="dashboard-page__main">
-        <!-- Welcome Banner -->
-        <DashboardWelcomeBanner
-          :date="store.welcomeDate"
-          :username="activeGamerTag"
-          :subtitle="activeSubtitle"
-          @discord="() => {}"
-          @find-teammates="() => store.setActiveTab('Find Teammates')"
+      <!-- Page Body -->
+      <main class="dashboard-page__body">
+
+      <!-- HOME tab —— feed or post detail -->
+      <div v-if="activeTab === 'Home'">
+
+        <!-- Post Detail View (when a card is clicked) -->
+        <DashboardPostDetailView
+          v-if="selectedPost"
+          :post="selectedPost"
+          @back="selectedPost = null"
+          @start-chat="handleStartChat"
         />
 
-        <!-- Stats Grid -->
-        <div class="dashboard-page__stats-grid">
-          <DashboardStatsCard
-            v-for="card in store.statsCards"
-            :key="card.id"
-            :icon="card.icon"
-            :icon-bg-color="card.iconBgColor"
-            :value="card.value"
-            :value-color="card.valueColor"
-            :label="card.label"
-            :trend-direction="card.trendDirection"
-            :trend-text="card.trendText"
-            :show-badge="card.showBadge"
-          />
-        </div>
-
-        <!-- Platform Activity Chart -->
-        <DashboardPlatformActivityChart
-          title="Platform Activity"
-          subtitle="Players online vs in-game · Last 24 hours"
-          legend-online="Online"
-          legend-in-game="In Game"
-          :data="store.chartData"
-        />
-
-        <!-- Recommended Teammates -->
-        <div class="dashboard-page__teammates">
-          <div class="dashboard-page__teammates-header">
-            <div>
-              <h3 class="dashboard-page__section-title">Recommended Teammates</h3>
-              <p class="dashboard-page__section-subtitle">Based on your {{ profileStore.profile.primaryGame || 'Valorant' }} · {{ profileStore.profile.rank || 'Diamond' }} profile</p>
+        <!-- Feed list (default) -->
+        <div v-else class="dashboard-page__home-feed">
+          <div class="dashboard-page__home-header">
+            <div class="dashboard-page__home-title-row">
+              <h2 class="dashboard-page__home-title">Hello, {{ activeGamerTag }}</h2>
+              <div class="dashboard-page__home-actions">
+                <button class="dashboard-page__create-post-btn" @click="showCreatePostModal = true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  Create Post
+                </button>
+                <button class="dashboard-page__sim-btn" @click="store.simulateIncomingRequest()" title="Simulate another person sending you an invite">
+                  + Simulate Received Invite
+                </button>
+              </div>
             </div>
-            <button class="dashboard-page__see-all" @click="store.setActiveTab('Find Teammates')">
-              See all
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"/>
-              </svg>
-            </button>
+
+            <!-- Dynamic Search & Game Filter Bar -->
+            <div class="dashboard-page__filter-bar">
+              <div class="dashboard-page__search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b6d87" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                  type="text"
+                  v-model="searchQuery"
+                  placeholder="Search LFG posts, games, roles, or players..."
+                  class="dashboard-page__search-input"
+                />
+                <button v-if="searchQuery" @click="searchQuery = ''" class="dashboard-page__clear-btn">✕</button>
+              </div>
+
+              <div class="dashboard-page__game-pills">
+                <button
+                  v-for="game in gameFilterOptions"
+                  :key="game"
+                  class="dashboard-page__game-pill"
+                  :class="{ 'dashboard-page__game-pill--active': selectedGameFilter === game }"
+                  @click="selectedGameFilter = game"
+                >
+                  {{ game }}
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="dashboard-page__teammates-grid">
-            <DashboardTeammateCard
-              v-for="mate in store.teammates.slice(0, 3)"
-              :key="mate.id"
-              :name="mate.name"
-              :region="mate.region"
-              :role="mate.role"
-              :game="mate.game"
-              :rank="mate.rank"
-              :rank-color="mate.rankColor"
-              :stars="mate.stars"
-              :rating="mate.rating"
-              :win-rate="mate.winRate"
-              :avatar-initial="mate.avatarInitial"
-              :avatar-color="mate.avatarColor"
-              :is-invited="store.invitedPlayerIds.includes(mate.id)"
-              @invite="openInviteModal(mate)"
+
+          <div class="dashboard-page__feed-list">
+            <!-- Received Invitations -->
+            <DashboardPostCard
+              v-for="inv in store.receivedInvitations"
+              :key="'inv-' + inv.id"
+              :id="inv.id"
+              badge-text="Received invitation"
+              :game="inv.game || 'Apex Legends'"
+              platform="PC"
+              :is-live="true"
+              :user-name="inv.senderName"
+              :user-avatar-initial="inv.avatarInitial"
+              :user-avatar-color="inv.avatarColor"
+              :user-subtext="`${inv.rank || 'Diamond'} · ${inv.region || 'NA'}`"
+              :message="inv.message || 'Sent you a squad game request!'"
+              :tags="[
+                { label: 'Experienced', icon: '🎮' },
+                { label: 'Competitive', icon: '🏅' },
+                { label: inv.roleNeeded || 'Flex', icon: '⚔️' },
+                { label: inv.gameMode || 'Ranked', icon: '🎯' }
+              ]"
+              schedule-date="Today"
+              duration="Live"
+              spots-filled="1/3"
+              :sent-time-ago="inv.sentAgo || 'Just now'"
+              :comment-count="0"
+              @view="handleViewPost"
             />
+
+            <!-- Dynamic Recommended & Live API Posts -->
+            <DashboardPostCard
+              v-for="post in filteredPosts"
+              :key="post.id"
+              :id="post.id"
+              :badge-text="post.badgeText"
+              :game="post.game"
+              :platform="post.platform"
+              :is-live="post.isLive"
+              :live-timer="post.liveTimer"
+              :user-name="post.userName"
+              :user-avatar-initial="post.userAvatarInitial"
+              :user-avatar-color="post.userAvatarColor"
+              :user-subtext="post.userSubtext"
+              :message="post.message"
+              :tags="post.tags"
+              :schedule-date="post.scheduleDate"
+              :duration="post.duration"
+              :spots-filled="post.spotsFilled"
+              :sent-time-ago="post.sentTimeAgo"
+              :comment-count="post.commentCount"
+              @view="handleViewPost"
+            />
+
+            <div v-if="filteredPosts.length === 0 && store.receivedInvitations.length === 0" class="dashboard-page__empty-posts">
+              <p>No LFG posts match your current search or game filter.</p>
+              <button @click="selectedGameFilter = 'All Games'; searchQuery = ''">Reset Filters</button>
+            </div>
           </div>
         </div>
+
       </div>
 
-      <!-- Right Sidebar -->
-      <div class="dashboard-page__sidebar">
-        <!-- Pending Invitations -->
-        <div class="dashboard-page__invitations">
-          <div class="dashboard-page__invitations-header">
-            <div class="dashboard-page__invitations-title-row">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <polyline points="12 6 12 16 14"/>
-              </svg>
-              <h3 class="dashboard-page__invitations-title">Pending Invitations</h3>
-            </div>
-            <span class="dashboard-page__invitations-count">{{ store.receivedInvitations.filter(i => i.status === 'pending').length }}</span>
-          </div>
-          <DashboardInvitationCard
-            v-for="inv in store.receivedInvitations.filter(i => i.status === 'pending')"
-            :key="inv.id"
-            :name="inv.senderName"
-            :message="inv.message"
-            :tags="[
-              { label: inv.game, color: '#ef4444', bgColor: 'rgba(239, 68, 68, 0.15)' },
-              { label: inv.rank, color: '#a855f7', bgColor: 'rgba(168, 85, 247, 0.15)' },
-              { label: inv.region, color: 'rgba(255,255,255,0.6)', bgColor: 'rgba(255,255,255,0.08)' },
-            ]"
-            :time-ago="inv.sentAgo"
-            :avatar-initial="inv.avatarInitial"
-            :avatar-color="inv.avatarColor"
-            @accept="store.updateInvitationStatus(inv.id, 'accepted')"
-            @decline="store.updateInvitationStatus(inv.id, 'declined')"
-          />
-        </div>
+      <!-- DISCOVER tab — full matchmaker view -->
+      <DashboardFindTeammatesView
+        v-else-if="activeTab === 'Discover'"
+        @open-invite="openInviteModal"
+      />
 
-        <!-- Recent Activity -->
-        <div class="dashboard-page__activity">
-          <div class="dashboard-page__activity-header">
-            <h3 class="dashboard-page__activity-title">Recent Activity</h3>
-            <p class="dashboard-page__activity-subtitle">Your last 24 hours</p>
-          </div>
-          <div class="dashboard-page__activity-list">
-            <DashboardActivityItem
-              v-for="item in store.recentActivity"
-              :key="item.id"
-              :icon="item.icon"
-              :icon-color="item.iconColor"
-              :icon-bg-color="item.iconBgColor"
-              :text="item.text"
-              :time="item.time"
-            />
-          </div>
-        </div>
+      <!-- CHATS tab -->
+      <DashboardChatsView
+        v-else-if="activeTab === 'Chats'"
+        :open-chat-with="pendingChatPerson"
+        @vue:mounted="pendingChatPerson = null"
+      />
+
+      <!-- MY PROFILE tab -->
+      <DashboardUserProfileView
+        v-else-if="activeTab === 'My profile'"
+        :username="activeGamerTag"
+        :avatar-initial="activeAvatarInitial"
+        :avatar-bg="activeAvatarColor"
+        @edit="handleTabClick('Edit Profile')"
+      />
+
+      <!-- SETTINGS tab -->
+      <DashboardSettingsView v-else-if="activeTab === 'Settings'" />
+
+      <!-- Fallback -->
+      <div v-else class="dashboard-page__placeholder">
+        <h2 class="dashboard-page__placeholder-title">{{ activeTab }}</h2>
+        <p class="dashboard-page__placeholder-sub">Section under active development.</p>
       </div>
+    </main>
     </div>
 
-    <!-- Fallback / Other Tabs -->
-    <div v-else class="dashboard-page__content" style="padding: 40px; text-align: center; color: rgba(255,255,255,0.6);">
-      <h2>{{ activeTab }}</h2>
-      <p style="margin-top: 8px;">Section under active development.</p>
-    </div>
+    <!-- Footer -->
+    <AppFooter />
 
     <!-- Send Invite Modal -->
     <DashboardSendInviteModal
@@ -165,41 +192,151 @@
       @close="store.closeLobby()"
     />
 
-    <!-- Toast Notification for Sent Invites -->
+    <!-- Create LFG Post Modal -->
+    <Teleport to="body">
+      <div v-if="showCreatePostModal" class="cpm-overlay" @click.self="showCreatePostModal = false">
+        <div class="cpm-modal">
+          <div class="cpm-header">
+            <h3>Publish LFG Post</h3>
+            <button @click="showCreatePostModal = false" class="cpm-close">✕</button>
+          </div>
+          <form @submit.prevent="submitCreatePost" class="cpm-body">
+            <div class="cpm-field">
+              <label>Select Game</label>
+              <select v-model="newPostForm.game" class="cpm-select">
+                <option>Apex Legends</option>
+                <option>Valorant</option>
+                <option>Overwatch 2</option>
+                <option>League of Legends</option>
+                <option>Counter-Strike 2</option>
+              </select>
+            </div>
+
+            <div class="cpm-row">
+              <div class="cpm-field">
+                <label>Role Needed</label>
+                <input type="text" v-model="newPostForm.roleNeeded" placeholder="e.g. Controller, Flex, Duelist" class="cpm-input" required />
+              </div>
+              <div class="cpm-field">
+                <label>Game Mode</label>
+                <input type="text" v-model="newPostForm.gameMode" placeholder="e.g. Ranked BR, Competitive" class="cpm-input" required />
+              </div>
+            </div>
+
+            <div class="cpm-field">
+              <label>LFG Description / Message</label>
+              <textarea v-model="newPostForm.message" placeholder="Describe what kind of teammates you are looking for..." class="cpm-textarea" rows="3" required></textarea>
+            </div>
+
+            <div class="cpm-row">
+              <div class="cpm-field">
+                <label>Region</label>
+                <input type="text" v-model="newPostForm.region" class="cpm-input" required />
+              </div>
+              <div class="cpm-checkbox-field">
+                <label>
+                  <input type="checkbox" v-model="newPostForm.micRequired" />
+                  Mic Required 🎙️
+                </label>
+              </div>
+            </div>
+
+            <div class="cpm-footer">
+              <button type="button" @click="showCreatePostModal = false" class="cpm-cancel-btn">Cancel</button>
+              <button type="submit" class="cpm-submit-btn">Publish LFG Post</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Toast Notification -->
     <Transition name="toast">
       <div v-if="store.toastMessage" class="dashboard-page__toast">
         <div class="dashboard-page__toast-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
           </svg>
         </div>
         <div>
-          <div class="dashboard-page__toast-title">Invitation Sent!</div>
+          <div class="dashboard-page__toast-title">Notification</div>
           <div class="dashboard-page__toast-sub">{{ store.toastMessage }}</div>
         </div>
       </div>
     </Transition>
+
+    <!-- Welcome Onboarding Modal -->
+    <DashboardWelcomeModal
+      :show="showWelcomeModal"
+      @close="showWelcomeModal = false"
+      @open-create-post="showWelcomeModal = false; showCreatePostModal = true"
+      @open-edit-profile="showWelcomeModal = false; handleTabClick('Edit Profile')"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, reactive, onMounted } from 'vue'
 import { useDashboardStore, type TeammateCard } from '~/stores/dashboard'
 import { useAuthStore } from '~/stores/auth'
 import { useProfileStore } from '~/stores/profile'
 import DashboardSendInviteModal, { type TeammateRecipient } from '~/components/dashboard/SendInviteModal.vue'
 import DashboardMatchLobbyModal from '~/components/dashboard/MatchLobbyModal.vue'
+import DashboardPostDetailView from '~/components/dashboard/PostDetailView.vue'
+import DashboardWelcomeModal from '~/components/dashboard/WelcomeModal.vue'
 
 const store = useDashboardStore()
 const authStore = useAuthStore()
 const profileStore = useProfileStore()
+const route = useRoute()
 
 const isInviteModalOpen = ref(false)
 const selectedRecipient = ref<TeammateRecipient | null>(null)
+const selectedPost = ref<any>(null)
+const pendingChatPerson = ref<{ name: string; initial: string; avatarBg?: string } | null>(null)
+const showWelcomeModal = ref(false)
+
+// Dynamic Search & Filters for Home Feed
+const searchQuery = ref('')
+const selectedGameFilter = ref('All Games')
+const gameFilterOptions = ['All Games', 'Apex Legends', 'Valorant', 'Overwatch 2', 'League of Legends', 'Counter-Strike 2']
+
+// Create Post Modal State
+const showCreatePostModal = ref(false)
+const newPostForm = reactive({
+  game: 'Apex Legends',
+  roleNeeded: 'Flex',
+  gameMode: 'Ranked BR',
+  message: '',
+  micRequired: true,
+  region: 'NA',
+})
 
 const activeTab = computed(() => {
-  return store.navTabs.find((t) => t.active)?.label || 'Find Teammates'
+  return store.navTabs.find((t) => t.active)?.label || 'Home'
+})
+
+// Dynamic filtered posts for Home Feed
+const filteredPosts = computed(() => {
+  return store.recommendedPosts.filter((post) => {
+    // Game filter
+    if (selectedGameFilter.value !== 'All Games' && post.game.toLowerCase() !== selectedGameFilter.value.toLowerCase()) {
+      return false
+    }
+
+    // Search query filter
+    if (searchQuery.value.trim()) {
+      const q = searchQuery.value.toLowerCase().trim()
+      const matchName = post.userName.toLowerCase().includes(q)
+      const matchMsg = post.message.toLowerCase().includes(q)
+      const matchGame = post.game.toLowerCase().includes(q)
+      const matchTag = post.tags?.some((t) => t.label.toLowerCase().includes(q))
+      return matchName || matchMsg || matchGame || matchTag
+    }
+
+    return true
+  })
 })
 
 onMounted(() => {
@@ -207,7 +344,29 @@ onMounted(() => {
   store.fetchDashboard()
   store.fetchInvitations()
   store.fetchPublicProfiles()
+  store.fetchLfgPosts()
+
+  if (route.query.newUser === 'true' || route.query.social_auth) {
+    showWelcomeModal.value = true
+  }
 })
+
+async function submitCreatePost() {
+  if (!newPostForm.message.trim()) return
+
+  await store.addLfgPost({
+    game: newPostForm.game,
+    gameMode: newPostForm.gameMode,
+    roleNeeded: newPostForm.roleNeeded,
+    message: newPostForm.message.trim(),
+    micRequired: newPostForm.micRequired,
+    region: newPostForm.region,
+  })
+
+  // Reset form & close modal
+  newPostForm.message = ''
+  showCreatePostModal.value = false
+}
 
 function openInviteModal(mate: TeammateCard) {
   selectedRecipient.value = {
@@ -261,11 +420,54 @@ function handleLogout() {
 }
 
 function handleTabClick(label: string) {
-  if (label === 'Edit Profile' || label === 'My Profile') {
+  if (label === 'Edit Profile') {
     navigateTo('/profile/create')
   } else {
     store.setActiveTab(label)
   }
+}
+
+function handleViewPost(postId: string | number) {
+  // Check received invitations first
+  const inv = store.receivedInvitations.find((i) => i.id === postId || i.id.toString() === postId.toString())
+  if (inv) {
+    selectedPost.value = {
+      id: inv.id,
+      game: inv.game || 'Apex Legends',
+      platform: 'PC',
+      userName: inv.senderName,
+      userAvatarInitial: inv.avatarInitial,
+      userAvatarColor: inv.avatarColor,
+      userSubtext: inv.region || 'EN',
+      message: inv.message || 'Looking for teammates!',
+      tags: [
+        { label: 'Experienced', icon: '🎮' },
+        { label: 'Competitive', icon: '🏅' },
+        { label: inv.roleNeeded || 'Flex', icon: '⚔️' },
+        { label: inv.gameMode || 'Ranked', icon: '🎯' },
+      ],
+      scheduleDate: 'Today',
+      duration: '2h',
+      spotsFilled: '1/3',
+      sentTimeAgo: inv.sentAgo || 'Just now',
+      commentCount: 0,
+    }
+    return
+  }
+
+  // Check recommended posts — pass the real reactive store item directly
+  // (not a copy) so join/leave updates from the store flow straight through
+  // to the detail view and session modal while they're open.
+  const post = store.recommendedPosts.find((p) => p.id === postId)
+  if (post) {
+    selectedPost.value = post
+  }
+}
+
+function handleStartChat(person: { name: string; initial: string; avatarBg?: string }) {
+  pendingChatPerson.value = person
+  selectedPost.value = null
+  store.setActiveTab('Chats')
 }
 
 useHead({
@@ -274,17 +476,90 @@ useHead({
 </script>
 
 <style scoped>
+/* ── Page shell ─────────────────────────── */
 .dashboard-page {
   min-height: 100vh;
   background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
 }
 
-.dashboard-page__content {
-  max-width: 1400px;
+/* ── Home Feed ─────────────────────────── */
+.dashboard-page__home-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 660px;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.dashboard-page__home-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 8px;
+  width: 100%;
+}
+
+.dashboard-page__home-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.2px;
+}
+
+.dashboard-page__sim-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: #818cf8;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.dashboard-page__sim-btn:hover {
+  background: rgba(99, 102, 241, 0.22);
+  color: #a5b4fc;
+  border-color: rgba(99, 102, 241, 0.5);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+}
+
+.dashboard-page__feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Dashboard Layout (Sidebar + Body) ─── */
+.dashboard-page__layout {
+  display: flex;
+  gap: 16px;
+  padding: 16px 20px;
+  max-width: 1450px;
   margin: 0 auto;
-  padding: 24px;
+  width: 100%;
+  flex: 1;
+}
+
+/* ── Body ──────────────── */
+.dashboard-page__body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Content grid ───────────────────────── */
+.dashboard-page__content {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: 1fr 320px;
   gap: 20px;
   align-items: start;
 }
@@ -353,11 +628,16 @@ useHead({
   gap: 12px;
 }
 
-/* ── Sidebar ─────────────────────────────── */
+/* ── Sidebar (Right Panel) ─────────────────── */
 .dashboard-page__sidebar {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  background: #11121a;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  min-height: calc(100vh - 110px);
+  padding: 16px;
 }
 
 /* ── Invitations ─────────────────────────── */
@@ -429,12 +709,49 @@ useHead({
   flex-direction: column;
 }
 
+/* ── Placeholder (Chats / Settings) ─────── */
+.dashboard-page__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60vh;
+  text-align: center;
+  padding: 40px;
+}
+
+.dashboard-page__placeholder-icon {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.2);
+  margin-bottom: 8px;
+}
+
+.dashboard-page__placeholder-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.dashboard-page__placeholder-sub {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.35);
+  max-width: 340px;
+}
+
 /* ── Toast Notification ──────────────────── */
 .dashboard-page__toast {
   position: fixed;
-  top: 76px;
+  top: 24px;
   right: 24px;
-  z-index: 200;
+  z-index: 400;
   background: rgba(17, 24, 39, 0.95);
   border: 1px solid rgba(16, 185, 129, 0.4);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(16, 185, 129, 0.2);
@@ -468,32 +785,269 @@ useHead({
   transform: translateY(-20px) scale(0.95);
 }
 
-/* ── Responsive ──────────────────────────── */
-@media (max-width: 1024px) {
-  .dashboard-page__content {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard-page__teammates-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .dashboard-page__stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* ── Dynamic Home Feed Header & Actions ──────────────── */
+.dashboard-page__home-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
-@media (max-width: 600px) {
-  .dashboard-page__teammates-grid {
-    grid-template-columns: 1fr;
-  }
+.dashboard-page__home-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
-  .dashboard-page__stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.dashboard-page__create-post-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #6366f1;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, transform 0.1s;
+}
+.dashboard-page__create-post-btn:hover {
+  background: #4f46e5;
+  transform: translateY(-1px);
+}
 
-  .dashboard-page__content {
-    padding: 16px;
-  }
+/* ── Dynamic Filter & Search Bar ───────────────────── */
+.dashboard-page__filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.dashboard-page__search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #161728;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 9px;
+  padding: 8px 14px;
+  width: 100%;
+}
+
+.dashboard-page__search-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-family: inherit;
+}
+
+.dashboard-page__search-input::placeholder {
+  color: #5a5c78;
+}
+
+.dashboard-page__clear-btn {
+  background: none;
+  border: none;
+  color: #6b6d87;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.dashboard-page__game-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.dashboard-page__game-pill {
+  background: #161728;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #8b8ea8;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.dashboard-page__game-pill:hover {
+  color: #ffffff;
+  background: #1e1f35;
+}
+
+.dashboard-page__game-pill--active {
+  background: #4044ed;
+  color: #ffffff;
+  border-color: #4044ed;
+}
+
+.dashboard-page__empty-posts {
+  text-align: center;
+  padding: 40px 20px;
+  background: #161728;
+  border-radius: 12px;
+  color: #6b6d87;
+  font-size: 14px;
+}
+
+.dashboard-page__empty-posts button {
+  margin-top: 12px;
+  background: #252640;
+  border: none;
+  color: #c4c6dc;
+  padding: 6px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+/* ── Create LFG Post Modal (CPM) ───────────────────── */
+.cpm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.cpm-modal {
+  background: #161728;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.cpm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #121320;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.cpm-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.cpm-close {
+  background: none;
+  border: none;
+  color: #6b6d87;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.cpm-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cpm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.cpm-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #a8aac5;
+}
+
+.cpm-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.cpm-input,
+.cpm-select,
+.cpm-textarea {
+  background: #20213a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-family: inherit;
+  outline: none;
+}
+
+.cpm-select option {
+  background: #161728;
+  color: #ffffff;
+}
+
+.cpm-textarea {
+  resize: vertical;
+}
+
+.cpm-checkbox-field label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #c4c6dc;
+  cursor: pointer;
+}
+
+.cpm-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.cpm-cancel-btn {
+  background: #252640;
+  border: none;
+  color: #a8aac5;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cpm-submit-btn {
+  background: #6366f1;
+  border: none;
+  color: #ffffff;
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+.cpm-submit-btn:hover {
+  background: #4f46e5;
 }
 </style>
+

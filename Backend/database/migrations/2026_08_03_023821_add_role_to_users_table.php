@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->enum('role', ['player', 'admin'])->default('player')->after('username');
+            $table->enum('role', ['player', 'user', 'admin'])->default('player')->after('username');
             $table->enum('status', ['active', 'banned', 'suspended'])->default('active')->after('role');
             $table->timestamp('last_login_at')->nullable()->after('status');
         });

@@ -86,15 +86,45 @@ export interface ReceivedGameRequest {
   status: 'pending' | 'accepted' | 'declined'
 }
 
+export interface UserListing {
+  game: string
+  platform: string
+  description: string
+  micRequired: boolean
+  rank: string
+  gameMode: string
+  skill: string
+  date: string
+  time: string
+  isLive: boolean
+  createdAtAgo: string
+}
+
 export const useDashboardStore = defineStore('dashboard', {
   state: () => ({
-    // Navigation tabs - Find Teammates set active by default
+    // Navigation tabs - Home set active by default
     navTabs: [
-      { label: 'Find Teammates', active: true },
-      { label: 'Dashboard', active: false },
-      { label: 'Custom Matches', active: false },
-      { label: 'Team Lobby', active: false },
+      { label: 'Home', active: true },
+      { label: 'Discover', active: false },
+      { label: 'Chats', active: false },
+      { label: 'Settings', active: false },
+      { label: 'My profile', active: false },
     ],
+
+    // Active listing created by user
+    userListing: {
+      game: 'Apex Legends',
+      platform: 'Xbox',
+      description: 'need a game partner',
+      micRequired: true,
+      rank: 'Platinum',
+      gameMode: 'Ranked',
+      skill: 'Gold',
+      date: '08 Aug',
+      time: '23:56',
+      isLive: true,
+      createdAtAgo: '6 minutes ago',
+    } as UserListing | null,
 
     userName: 'StormRider',
     welcomeDate: 'AUGUST 2026',
@@ -480,12 +510,134 @@ export const useDashboardStore = defineStore('dashboard', {
         time: '1h ago',
       },
     ] as ActivityItem[],
+
+    // Recommended feed posts matching design screenshot
+    recommendedPosts: [
+      {
+        id: 'post-1',
+        badgeText: 'Recommended post',
+        game: 'Apex Legends',
+        platform: 'PC',
+        userName: 'dimm332',
+        userAvatarInitial: 'D',
+        userAvatarColor: '#3b82f6',
+        userSubtext: '🎙️ RU',
+        message: 'Не играл в апекс с 14 сезона, собираюсь вернуться в игру.\nИщу тимейтов для фана и рейтинга, скилл не важен возраст тоже.',
+        tags: [
+          { label: 'Experienced', icon: '🎮' },
+          { label: 'Competitive', icon: '🏅' },
+          { label: 'Casual fun', icon: '🍕' },
+          { label: 'Skill improvement', icon: '🏋️' },
+          { label: 'Friendship', icon: '✌️' },
+        ],
+        scheduleDate: '16 Aug, 15:00',
+        duration: '4h',
+        spotsFilled: '2/3',
+        sentTimeAgo: '6 days ago',
+        commentCount: 3,
+        isLive: false,
+      },
+      {
+        id: 'post-2',
+        badgeText: 'Recommended post',
+        game: 'Apex Legends',
+        platform: 'PC',
+        isLive: true,
+        userName: 'Azryrissa 🇹🇷',
+        userAvatarInitial: 'A',
+        userAvatarColor: '#f97316',
+        userSubtext: '25 years · ♀ Female · 🎙️ EN, TR',
+        message: 'Idiots in the rank match That\'s why I\'m looking for solid staff',
+        tags: [
+          { label: 'Experienced', icon: '🎮' },
+          { label: 'Competitive', icon: '🏅' },
+          { label: 'Casual fun', icon: '🍕' },
+          { label: 'Friendship', icon: '✌️' },
+          { label: 'Helpful hero', icon: '⚔️' },
+          { label: 'BR', icon: '🎯' },
+        ],
+        scheduleDate: 'Today, 15:22',
+        duration: '35:12 left',
+        spotsFilled: '1/2',
+        sentTimeAgo: '5 hours ago',
+        commentCount: 3,
+      },
+      {
+        id: 'post-3',
+        badgeText: 'Recommended post',
+        game: 'Apex Legends',
+        platform: 'Playstation',
+        liveTimer: '2:42:33',
+        userName: 'ryn_air',
+        userAvatarInitial: 'R',
+        userAvatarColor: '#ec4899',
+        userSubtext: '🎙️ EN, NL',
+        message: 'looking for some one to play with chill and funny',
+        tags: [
+          { label: 'Experienced', icon: '🎮' },
+          { label: 'Competitive', icon: '🏅' },
+          { label: 'Casual fun', icon: '🍕' },
+          { label: 'Friendship', icon: '✌️' },
+          { label: 'Action seeker', icon: '💀' },
+          { label: 'BR', icon: '🎯' },
+        ],
+        scheduleDate: 'Today, 21:30',
+        duration: '4h',
+        spotsFilled: '1/2',
+        sentTimeAgo: '12 hours ago',
+      },
+    ],
   }),
 
   actions: {
+    simulateIncomingRequest(customData?: Partial<ReceivedGameRequest>) {
+      const newId = Date.now()
+      const names = ['Krypton_99', 'ValkyrieQueen', 'GhostRider', 'CyberSamurai']
+      const randomName = names[Math.floor(Math.random() * names.length)]
+
+      const newReq: ReceivedGameRequest = {
+        id: newId,
+        senderId: newId,
+        senderName: customData?.senderName || randomName,
+        avatarInitial: (customData?.senderName || randomName).charAt(0).toUpperCase(),
+        avatarColor: customData?.avatarColor || '#6366f1',
+        game: customData?.game || 'Apex Legends',
+        rank: customData?.rank || 'Platinum',
+        rankColor: '#3b82f6',
+        region: customData?.region || 'NA',
+        roleNeeded: customData?.roleNeeded || 'Flex',
+        gameMode: customData?.gameMode || 'Ranked BR',
+        message: customData?.message || 'Hey! Saw your listing on QueueUp, let\'s team up for ranked matches right now!',
+        micRequired: true,
+        winRate: '64%',
+        reputation: 92,
+        sentAgo: 'Just now',
+        status: 'pending',
+      }
+
+      this.receivedInvitations.unshift(newReq)
+      this.toastMessage = `📩 New invitation received from ${newReq.senderName}!`
+      setTimeout(() => { this.toastMessage = '' }, 4000)
+    },
+    setUserListing(listing: Partial<UserListing>) {
+      this.userListing = {
+        game: listing.game || 'Apex Legends',
+        platform: listing.platform || 'Xbox',
+        description: listing.description || 'need a game partner',
+        micRequired: listing.micRequired !== undefined ? listing.micRequired : true,
+        rank: listing.rank || 'Platinum',
+        gameMode: listing.gameMode || 'Ranked',
+        skill: listing.skill || 'Gold',
+        date: listing.date || '08 Aug',
+        time: listing.time || '23:56',
+        isLive: true,
+        createdAtAgo: 'Just now',
+      }
+    },
     setActiveTab(label: string) {
+      const target = label.trim().toLowerCase()
       this.navTabs.forEach((tab) => {
-        tab.active = tab.label === label
+        tab.active = tab.label.toLowerCase() === target
       })
     },
 
@@ -781,6 +933,214 @@ export const useDashboardStore = defineStore('dashboard', {
       setTimeout(() => {
         this.toastMessage = ''
       }, 3000)
+    },
+
+    // Maps a Laravel MatchRequest (with user.profile + members.profile loaded)
+    // into the shape the dashboard feed/session-details UI expects.
+    mapApiMatchToPost(m: any) {
+      const authStore = useAuthStore()
+      const u = m.user || {}
+      const p = u.profile || {}
+      const rawMembers = Array.isArray(m.members) ? m.members : []
+      const members = rawMembers.map((mem: any) => {
+        const mp = mem.profile || {}
+        return {
+          userId: mem.id,
+          name: mp.gamer_tag || mem.username || 'Gamer',
+          initial: (mp.gamer_tag || mem.username || 'G').charAt(0).toUpperCase(),
+          color: mp.avatar_color || '#7c3aed',
+          isHost: !!mem.pivot?.is_host,
+        }
+      })
+      const myId = authStore.user?.id
+      const joinedByMe = myId != null && members.some((mm: any) => String(mm.userId) === String(myId))
+      const maxPlayers = m.max_players || 3
+
+      return {
+        id: `api-${m.id}`,
+        apiId: m.id,
+        badgeText: 'Live LFG post',
+        game: m.game || 'Apex Legends',
+        platform: p.platform || 'PC',
+        userName: p.gamer_tag || u.username || 'Gamer',
+        userAvatarInitial: (p.gamer_tag || u.username || 'G').charAt(0).toUpperCase(),
+        userAvatarColor: p.avatar_color || '#7c3aed',
+        userSubtext: `${p.rank || 'Platinum'} · ${m.region || 'NA'}`,
+        message: m.message || `Looking for ${m.role_needed} in ${m.game_mode}`,
+        tags: [
+          { label: m.role_needed || 'Flex', icon: '⚔️' },
+          { label: m.game_mode || 'Ranked', icon: '🎯' },
+          { label: m.mic_required ? 'Mic On' : 'No Mic', icon: '🎙️' },
+        ],
+        scheduleDate: 'Today',
+        duration: '3h',
+        maxPlayers,
+        spotsFilled: `${members.length}/${maxPlayers}`,
+        members,
+        joinedByMe,
+        sentTimeAgo: 'Just now',
+        commentCount: 0,
+        isLive: m.status === 'open',
+        discordInviteUrl: m.discord_invite_url || null,
+      }
+    },
+
+    async fetchLfgPosts() {
+      if (!import.meta.client) return
+      const authStore = useAuthStore()
+      try {
+        const headers: Record<string, string> = {}
+        if (authStore.token) headers.Authorization = `Bearer ${authStore.token}`
+
+        const matches = await $fetch<any[]>('http://localhost:8000/api/matches', { headers })
+        if (Array.isArray(matches) && matches.length > 0) {
+          const apiPosts = matches.map((m) => this.mapApiMatchToPost(m))
+
+          // Merge API posts into recommendedPosts — update in place if we
+          // already have this post, otherwise add it to the top of the feed.
+          apiPosts.forEach((apiP: any) => {
+            const idx = this.recommendedPosts.findIndex((existing: any) => existing.id === apiP.id)
+            if (idx === -1) {
+              this.recommendedPosts.unshift(apiP)
+            } else {
+              Object.assign(this.recommendedPosts[idx], apiP)
+            }
+          })
+        }
+      } catch (err) {
+        console.error('Failed to fetch LFG posts from backend:', err)
+      }
+    },
+
+    async addLfgPost(post: {
+      game: string
+      gameMode: string
+      roleNeeded: string
+      message: string
+      micRequired: boolean
+      region: string
+    }) {
+      const authStore = useAuthStore()
+      const profile = authStore.user
+
+      const localPost = {
+        id: `post-${Date.now()}`,
+        badgeText: 'Your post',
+        game: post.game,
+        platform: 'PC',
+        userName: profile?.username || 'You',
+        userAvatarInitial: (profile?.username || 'Y').charAt(0).toUpperCase(),
+        userAvatarColor: profile?.avatarColor || '#6366f1',
+        userSubtext: '🎙️ EN',
+        message: post.message,
+        tags: [
+          { label: post.roleNeeded, icon: '⚔️' },
+          { label: post.gameMode, icon: '🎯' },
+          { label: post.micRequired ? 'Mic On' : 'No Mic', icon: '🎙️' },
+        ],
+        scheduleDate: 'Today',
+        duration: '4h',
+        spotsFilled: '1/3',
+        sentTimeAgo: 'Just now',
+        commentCount: 0,
+        isLive: true,
+      }
+
+      this.recommendedPosts.unshift(localPost)
+
+      if (authStore.token) {
+        try {
+          const res = await $fetch<any>('http://localhost:8000/api/matches', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${authStore.token}` },
+            body: {
+              game: post.game,
+              game_mode: post.gameMode,
+              role_needed: post.roleNeeded,
+              message: post.message,
+              mic_required: post.micRequired,
+              region: post.region,
+            },
+          })
+          if (res?.match) {
+            // Merge the real backend record (apiId, members, discord invite, …)
+            // onto the optimistic local post, keeping its original local id.
+            const { id, ...apiFields } = this.mapApiMatchToPost(res.match)
+            Object.assign(localPost, apiFields)
+          }
+        } catch (e) {
+          console.error('Backend post creation note:', e)
+        }
+      }
+
+      this.toastMessage = '✨ LFG Post published successfully!'
+      setTimeout(() => { this.toastMessage = '' }, 4000)
+    },
+
+    async joinLfgPost(postId: string | number): Promise<{ success: boolean; discordInviteUrl?: string | null }> {
+      const authStore = useAuthStore()
+      const p: any = this.recommendedPosts.find((item: any) => item.id === postId)
+
+      if (!p?.apiId || !authStore.token) {
+        this.toastMessage = '⚠️ You need to be signed in to join a squad.'
+        setTimeout(() => { this.toastMessage = '' }, 4000)
+        return { success: false }
+      }
+
+      try {
+        const res = await $fetch<any>(`http://localhost:8000/api/matches/${p.apiId}/join`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${authStore.token}` },
+        })
+
+        if (res?.match) {
+          Object.assign(p, this.mapApiMatchToPost(res.match))
+        }
+
+        this.toastMessage = `🎮 Joined ${p.userName}'s squad!`
+        setTimeout(() => { this.toastMessage = '' }, 4000)
+
+        return { success: true, discordInviteUrl: p.discordInviteUrl }
+      } catch (err: any) {
+        const message = err?.response?._data?.message || err?.data?.message || 'Could not join this squad.'
+        this.toastMessage = `⚠️ ${message}`
+        setTimeout(() => { this.toastMessage = '' }, 4000)
+        return { success: false }
+      }
+    },
+
+    async leaveLfgPost(postId: string | number): Promise<{ success: boolean }> {
+      const authStore = useAuthStore()
+      const p: any = this.recommendedPosts.find((item: any) => item.id === postId)
+
+      if (!p?.apiId || !authStore.token) return { success: false }
+
+      try {
+        const res = await $fetch<any>(`http://localhost:8000/api/matches/${p.apiId}/leave`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${authStore.token}` },
+        })
+
+        if (res?.match) {
+          Object.assign(p, this.mapApiMatchToPost(res.match))
+        }
+
+        this.toastMessage = 'You left the squad.'
+        setTimeout(() => { this.toastMessage = '' }, 4000)
+        return { success: true }
+      } catch (err: any) {
+        const message = err?.response?._data?.message || err?.data?.message || 'Could not leave this squad.'
+        this.toastMessage = `⚠️ ${message}`
+        setTimeout(() => { this.toastMessage = '' }, 4000)
+        return { success: false }
+      }
+    },
+
+    addPostComment(postId: string | number) {
+      const p = this.recommendedPosts.find((item) => item.id === postId)
+      if (p) {
+        p.commentCount = (p.commentCount || 0) + 1
+      }
     },
   },
 })

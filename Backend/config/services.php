@@ -35,4 +35,28 @@ return [
         ],
     ],
 
+    // QueueUp Discord Bot webhook
+    'discord_bot' => [
+        'url'    => env('DISCORD_BOT_URL', 'http://localhost:3001'),
+        'secret' => env('BOT_API_SECRET', ''),
+    ],
+
+    'google' => [
+        'client_id'     => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect'      => env('GOOGLE_REDIRECT_URI', 'http://localhost:8000/api/auth/google/callback'),
+    ],
+
+    'discord' => [
+        'client_id'     => env('DISCORD_CLIENT_ID'),
+        'client_secret' => env('DISCORD_CLIENT_SECRET'),
+        'redirect'      => env('DISCORD_REDIRECT_URI', 'http://localhost:8000/api/auth/discord/callback'),
+    ],
+
+    'steam' => [
+        'client_id'     => null,
+        'client_secret' => env('STEAM_CLIENT_SECRET'),
+        'redirect'      => env('STEAM_REDIRECT_URI', 'http://localhost:8000/api/auth/steam/callback'),
+    ],
+
 ];

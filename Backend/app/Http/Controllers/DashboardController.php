@@ -12,10 +12,24 @@ class DashboardController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        // For now, we will return a structure that the frontend expects.
-        // Once the DB models are fully created and seeded, this will query the DB.
-        
+        $user = $request->user();
+        $profile = $user->profile ?? null;
+
+        $pendingCount = \App\Models\TeamInvitation::where('recipient_id', $user->id)
+            ->where('status', 'pending')
+            ->count();
+
+        $reputation = $profile ? ($profile->reputation_score ?? 92) : 92;
+        $winRate = $profile ? ($profile->win_rate ?? '62%') : '62%';
+
         return response()->json([
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'username' => $user->username,
+                'email' => $user->email,
+                'gamer_tag' => $profile->gamer_tag ?? $user->username,
+            ],
             'statsCards' => [
                 [
                     'id' => 1,
@@ -31,18 +45,18 @@ class DashboardController extends Controller
                     'id' => 2,
                     'icon' => '⚠️',
                     'iconBgColor' => 'rgba(234, 179, 8, 0.15)',
-                    'value' => '3',
+                    'value' => (string) $pendingCount,
                     'valueColor' => '#fbbf24',
                     'label' => 'Pending Invitations',
                     'trendDirection' => 'down',
                     'trendText' => 'Awaiting your response',
-                    'showBadge' => true,
+                    'showBadge' => $pendingCount > 0,
                 ],
                 [
                     'id' => 3,
                     'icon' => '⭐',
                     'iconBgColor' => 'rgba(16, 185, 129, 0.15)',
-                    'value' => '91',
+                    'value' => (string) $reputation,
                     'valueColor' => '#34d399',
                     'label' => 'Reputation Score',
                     'trendDirection' => 'up',
@@ -52,7 +66,7 @@ class DashboardController extends Controller
                     'id' => 4,
                     'icon' => '📉',
                     'iconBgColor' => 'rgba(239, 68, 68, 0.15)',
-                    'value' => '54.2%',
+                    'value' => (string) $winRate,
                     'valueColor' => '#f87171',
                     'label' => 'Win Rate (30d)',
                     'trendDirection' => 'down',
@@ -65,17 +79,9 @@ class DashboardController extends Controller
                     'icon' => '🏆',
                     'iconColor' => '#eab308',
                     'iconBgColor' => 'rgba(234, 179, 8, 0.12)',
-                    'text' => "Won a ranked match with CipherEdge's squad",
-                    'time' => '1h ago',
+                    'text' => "Joined QueueUp gaming lobby as {$user->username}",
+                    'time' => 'Just now',
                 ],
-                [
-                    'id' => 2,
-                    'icon' => '✉️',
-                    'iconColor' => '#6366f1',
-                    'iconBgColor' => 'rgba(99, 102, 241, 0.12)',
-                    'text' => 'NightOwl_77 sent you a squad invitation',
-                    'time' => '2h ago',
-                ]
             ],
             'chartData' => [
                 ['time' => '00:00', 'online' => 4200, 'inGame' => 2800],

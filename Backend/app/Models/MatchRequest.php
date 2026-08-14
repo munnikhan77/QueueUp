@@ -11,7 +11,8 @@ class MatchRequest extends Model
 
     protected $fillable = [
         'user_id', 'game', 'game_mode', 'role_needed', 'message',
-        'mic_required', 'region', 'status',
+        'mic_required', 'region', 'status', 'max_players',
+        'discord_channel_id', 'discord_invite_url',
     ];
 
     protected $casts = [
@@ -21,5 +22,20 @@ class MatchRequest extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Users who have joined this squad (host included).
+     */
+    public function members()
+    {
+        return $this->belongsToMany(User::class, 'match_request_members')
+            ->withPivot('is_host', 'joined_at')
+            ->withTimestamps();
+    }
+
+    public function isFull(): bool
+    {
+        return $this->members()->count() >= $this->max_players;
     }
 }
