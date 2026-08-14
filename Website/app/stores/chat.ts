@@ -14,16 +14,35 @@ export interface ChatConversation {
   lastMessage: string | null
   lastMessageAt: string | null
   unreadCount: number
+  otherLastReadMessageId: number | null
+  otherLastDeliveredMessageId: number | null
+  isOtherTyping: boolean
+}
+
+export interface ChatMessageReplyTo {
+  id: number
+  body: string | null
+  isDeleted: boolean
+  senderName: string
+}
+
+export interface ChatMessageForwardedFrom {
+  senderName: string
 }
 
 export interface ChatMessage {
   id: number
   conversationId: number
-  body: string
+  body: string | null
+  isDeleted: boolean
   createdAt: string
   isMine: boolean
   sender: ChatOtherUser
+  replyTo: ChatMessageReplyTo | null
+  forwardedFrom: ChatMessageForwardedFrom | null
 }
+
+export type MessageStatus = 'sent' | 'delivered' | 'read'
 
 export const useChatStore = defineStore('chat', {
   state: () => ({
@@ -32,6 +51,9 @@ export const useChatStore = defineStore('chat', {
     activeConversationId: null as number | null,
     loadingConversations: false,
     loadingMessages: false,
+    // Every conversation we're subscribed to, not just the open one — so
+    // new messages/status updates for background chats still arrive live.
+    subscribedConversationIds: new Set<number>(),
   }),
 
   getters: {
@@ -44,6 +66,7 @@ export const useChatStore = defineStore('chat', {
 
   actions: {
     mapConversation(c: any): ChatConversation {
+      const existing = this.conversations.find((x) => x.id === c.id)
       return {
         id: c.id,
         otherUser: c.other_user
@@ -52,6 +75,10 @@ export const useChatStore = defineStore('chat', {
         lastMessage: c.last_message,
         lastMessageAt: c.last_message_at,
         unreadCount: c.unread_count || 0,
+        otherLastReadMessageId: c.other_last_read_message_id ?? null,
+        otherLastDeliveredMessageId: c.other_last_delivered_message_id ?? null,
+        // Typing state is ephemeral/local — never overwrite it from a REST response.
+        isOtherTyping: existing?.isOtherTyping ?? false,
       }
     },
 
@@ -60,11 +87,27 @@ export const useChatStore = defineStore('chat', {
       return {
         id: m.id,
         conversationId: m.conversation_id,
-        body: m.body,
+        body: m.is_deleted ? null : m.body,
+        isDeleted: !!m.is_deleted,
         createdAt: m.created_at,
-        isMine: authStore.user != null && String(m.user.id) === String(authStore.user.id),
+        isMine: m.is_mine != null
+          ? !!m.is_mine
+          : (authStore.user != null && String(m.user.id) === String(authStore.user.id)),
         sender: { id: m.user.id, name: m.user.name, initial: m.user.initial, color: m.user.color },
+        replyTo: m.reply_to
+          ? { id: m.reply_to.id, body: m.reply_to.is_deleted ? null : m.reply_to.body, isDeleted: !!m.reply_to.is_deleted, senderName: m.reply_to.sender_name }
+          : null,
+        forwardedFrom: m.forwarded_from ? { senderName: m.forwarded_from.sender_name } : null,
       }
+    },
+
+    // Only meaningful for messages I sent — ticks aren't shown on incoming messages.
+    messageStatus(message: ChatMessage): MessageStatus {
+      const conv = this.conversations.find((c) => c.id === message.conversationId)
+      if (!conv) return 'sent'
+      if (conv.otherLastReadMessageId != null && message.id <= conv.otherLastReadMessageId) return 'read'
+      if (conv.otherLastDeliveredMessageId != null && message.id <= conv.otherLastDeliveredMessageId) return 'delivered'
+      return 'sent'
     },
 
     async fetchConversations() {
@@ -76,6 +119,7 @@ export const useChatStore = defineStore('chat', {
       try {
         const data = await useApi<any[]>('/conversations')
         this.conversations = data.map((c) => this.mapConversation(c))
+        this.conversations.forEach((c) => this.subscribeTo(c.id))
       } catch (err) {
         console.error('Failed to fetch conversations:', err)
       } finally {
@@ -98,6 +142,7 @@ export const useChatStore = defineStore('chat', {
         const idx = this.conversations.findIndex((c) => c.id === conversation.id)
         if (idx === -1) this.conversations.unshift(conversation)
         else this.conversations[idx] = conversation
+        this.subscribeTo(conversation.id)
 
         await this.openConversation(conversation.id)
         return conversation.id
@@ -109,36 +154,65 @@ export const useChatStore = defineStore('chat', {
 
     async openConversation(conversationId: number) {
       if (this.activeConversationId === conversationId) return
-
-      this.closeActiveConversation()
       this.activeConversationId = conversationId
 
-      if (!this.messagesByConversation[conversationId]) {
-        await this.fetchMessages(conversationId)
-      }
+      // Always pull the latest history on open — a cached copy from earlier
+      // this session can be stale (e.g. messages that arrived while this
+      // conversation wasn't the active one, before we subscribed to every
+      // conversation's channel up front).
+      await this.fetchMessages(conversationId)
 
       this.subscribeTo(conversationId)
       this.markRead(conversationId)
     },
 
+    // We stay subscribed to every conversation's channel for the whole
+    // session (see fetchConversations), so "closing" one just means it's no
+    // longer the one shown in the message pane — it keeps receiving live
+    // updates in the background.
     closeActiveConversation() {
-      if (this.activeConversationId != null && import.meta.client) {
-        const { $echo } = useNuxtApp()
-        ;(($echo as any) || null)?.leave(`conversation.${this.activeConversationId}`)
-      }
       this.activeConversationId = null
     },
 
     subscribeTo(conversationId: number) {
       if (!import.meta.client) return
+      if (this.subscribedConversationIds.has(conversationId)) return
       const { $echo } = useNuxtApp()
       if (!$echo) return
+      this.subscribedConversationIds.add(conversationId)
 
       ;($echo as any)
         .private(`conversation.${conversationId}`)
         .listen('.message.sent', (e: any) => {
           this.handleIncoming(this.mapMessage(e))
         })
+        .listen('.message.deleted', (e: any) => {
+          this.handleDeleted(e.conversation_id, e.message_id)
+        })
+        .listen('.message.status-updated', (e: any) => {
+          this.handleStatusUpdated(e.conversation_id, e.up_to_message_id, e.status)
+        })
+        .listen('.user.typing', (e: any) => {
+          this.handleTyping(e.conversation_id, e.is_typing)
+        })
+    },
+
+    // Leaves every subscribed channel and clears all chat state. Call this
+    // on logout — otherwise a stale subscription (holding the old, now
+    // revoked token) lingers, and if a different user logs in on the same
+    // tab without a full page reload they'd inherit the previous session's
+    // open channels.
+    unsubscribeAll() {
+      if (import.meta.client) {
+        const { $echo } = useNuxtApp()
+        this.subscribedConversationIds.forEach((id) => {
+          ;(($echo as any) || null)?.leave(`conversation.${id}`)
+        })
+      }
+      this.subscribedConversationIds.clear()
+      this.conversations = []
+      this.messagesByConversation = {}
+      this.activeConversationId = null
     },
 
     handleIncoming(message: ChatMessage) {
@@ -149,12 +223,46 @@ export const useChatStore = defineStore('chat', {
 
       const conv = this.conversations.find((c) => c.id === message.conversationId)
       if (conv) {
-        conv.lastMessage = message.body
+        conv.lastMessage = message.isDeleted ? 'This message was unsent' : message.body
         conv.lastMessageAt = message.createdAt
-        if (message.conversationId !== this.activeConversationId && !message.isMine) {
-          conv.unreadCount += 1
+        conv.isOtherTyping = false
+      }
+
+      if (!message.isMine) {
+        if (message.conversationId === this.activeConversationId) {
+          this.markRead(message.conversationId)
+        } else {
+          if (conv) conv.unreadCount += 1
+          this.markDelivered(message.conversationId, message.id)
         }
       }
+    },
+
+    handleDeleted(conversationId: number, messageId: number) {
+      const list = this.messagesByConversation[conversationId]
+      const msg = list?.find((m) => m.id === messageId)
+      if (msg) {
+        msg.isDeleted = true
+        msg.body = null
+      }
+      const conv = this.conversations.find((c) => c.id === conversationId)
+      if (conv && list && list[list.length - 1]?.id === messageId) {
+        conv.lastMessage = 'This message was unsent'
+      }
+    },
+
+    handleStatusUpdated(conversationId: number, upToMessageId: number, status: 'delivered' | 'read') {
+      const conv = this.conversations.find((c) => c.id === conversationId)
+      if (!conv) return
+      if (status === 'read') {
+        conv.otherLastReadMessageId = Math.max(conv.otherLastReadMessageId ?? 0, upToMessageId)
+      }
+      conv.otherLastDeliveredMessageId = Math.max(conv.otherLastDeliveredMessageId ?? 0, upToMessageId)
+    },
+
+    handleTyping(conversationId: number, isTyping: boolean) {
+      const conv = this.conversations.find((c) => c.id === conversationId)
+      if (conv) conv.isOtherTyping = isTyping
     },
 
     async fetchMessages(conversationId: number) {
@@ -172,7 +280,7 @@ export const useChatStore = defineStore('chat', {
       }
     },
 
-    async sendMessage(body: string) {
+    async sendMessage(body: string, replyToMessageId?: number | null) {
       const conversationId = this.activeConversationId
       const authStore = useAuthStore()
       if (!conversationId || !authStore.token || !body.trim()) return
@@ -180,11 +288,48 @@ export const useChatStore = defineStore('chat', {
       try {
         const data = await useApi<any>(`/conversations/${conversationId}/messages`, {
           method: 'POST',
-          body: { body: body.trim() },
+          body: { body: body.trim(), reply_to_message_id: replyToMessageId ?? null },
         })
         this.handleIncoming(this.mapMessage(data))
+        this.sendTyping(conversationId, false)
       } catch (err) {
         console.error('Failed to send message:', err)
+      }
+    },
+
+    async deleteMessage(conversationId: number, messageId: number) {
+      const authStore = useAuthStore()
+      if (!authStore.token) return
+      try {
+        await useApi(`/conversations/${conversationId}/messages/${messageId}`, { method: 'DELETE' })
+        this.handleDeleted(conversationId, messageId)
+      } catch (err) {
+        console.error('Failed to unsend message:', err)
+      }
+    },
+
+    async forwardMessage(
+      conversationId: number,
+      messageId: number,
+      target: { targetConversationId?: number; targetUserId?: number | string }
+    ): Promise<boolean> {
+      const authStore = useAuthStore()
+      if (!authStore.token) return false
+      try {
+        const data = await useApi<any>(`/conversations/${conversationId}/messages/${messageId}/forward`, {
+          method: 'POST',
+          body: {
+            target_conversation_id: target.targetConversationId ?? null,
+            target_user_id: target.targetUserId ?? null,
+          },
+        })
+        const mapped = this.mapMessage(data.message)
+        this.handleIncoming(mapped)
+        await this.fetchConversations()
+        return true
+      } catch (err) {
+        console.error('Failed to forward message:', err)
+        return false
       }
     },
 
@@ -192,14 +337,34 @@ export const useChatStore = defineStore('chat', {
       const authStore = useAuthStore()
       if (!authStore.token) return
       try {
-        await useApi(`/conversations/${conversationId}/read`, {
-          method: 'POST',
-        })
+        await useApi(`/conversations/${conversationId}/read`, { method: 'POST' })
         const conv = this.conversations.find((c) => c.id === conversationId)
         if (conv) conv.unreadCount = 0
       } catch (err) {
         console.error('Failed to mark conversation as read:', err)
       }
+    },
+
+    async markDelivered(conversationId: number, messageId?: number) {
+      const authStore = useAuthStore()
+      if (!authStore.token) return
+      try {
+        await useApi(`/conversations/${conversationId}/delivered`, {
+          method: 'POST',
+          body: { message_id: messageId ?? null },
+        })
+      } catch (err) {
+        console.error('Failed to mark delivered:', err)
+      }
+    },
+
+    sendTyping(conversationId: number, isTyping: boolean) {
+      const authStore = useAuthStore()
+      if (!authStore.token) return
+      useApi(`/conversations/${conversationId}/typing`, {
+        method: 'POST',
+        body: { is_typing: isTyping },
+      }).catch(() => {})
     },
   },
 })

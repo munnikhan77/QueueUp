@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { useChatStore } from './chat'
 
 export interface AuthUser {
   id: string | number
@@ -128,6 +129,10 @@ export const useAuthStore = defineStore('auth', {
       if (import.meta.client) {
         localStorage.removeItem('queueup_token')
         localStorage.removeItem('queueup_user')
+        // Drop any live channel subscriptions held under the old token so
+        // they don't linger (or leak into a different user's session on
+        // the same tab).
+        useChatStore().unsubscribeAll()
       }
     },
 

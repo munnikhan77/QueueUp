@@ -20,7 +20,7 @@ class Conversation extends Model
     public function participants()
     {
         return $this->belongsToMany(User::class)
-            ->withPivot('last_read_message_id')
+            ->withPivot('last_read_message_id', 'last_delivered_message_id')
             ->withTimestamps();
     }
 

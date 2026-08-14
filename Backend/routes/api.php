@@ -57,11 +57,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
 
     // Chat / real-time messaging
-    Route::get('/conversations',                    [ChatController::class, 'index']);
-    Route::post('/conversations',                    [ChatController::class, 'store']);
-    Route::get('/conversations/{id}/messages',       [ChatController::class, 'messages']);
-    Route::post('/conversations/{id}/messages',      [ChatController::class, 'sendMessage']);
-    Route::post('/conversations/{id}/read',          [ChatController::class, 'markRead']);
+    Route::get('/conversations',                          [ChatController::class, 'index']);
+    Route::post('/conversations',                          [ChatController::class, 'store']);
+    Route::get('/conversations/{id}/messages',             [ChatController::class, 'messages']);
+    Route::post('/conversations/{id}/messages',            [ChatController::class, 'sendMessage']);
+    Route::delete('/conversations/{id}/messages/{messageId}', [ChatController::class, 'deleteMessage']);
+    Route::post('/conversations/{id}/messages/{messageId}/forward', [ChatController::class, 'forwardMessage']);
+    Route::post('/conversations/{id}/read',                [ChatController::class, 'markRead']);
+    Route::post('/conversations/{id}/delivered',            [ChatController::class, 'markDelivered']);
+    Route::post('/conversations/{id}/typing',               [ChatController::class, 'typing']);
 
     // Admin routes (additional admin guard inside controller)
     Route::prefix('admin')->group(function () {

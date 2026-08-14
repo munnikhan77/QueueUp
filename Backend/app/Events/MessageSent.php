@@ -18,7 +18,7 @@ class MessageSent implements ShouldBroadcastNow
 
     public function __construct(public Message $message)
     {
-        $this->message->loadMissing('user.profile');
+        $this->message->loadMissing('user.profile', 'replyTo.user.profile', 'forwardedFrom.user.profile');
     }
 
     /**
@@ -38,20 +38,6 @@ class MessageSent implements ShouldBroadcastNow
 
     public function broadcastWith(): array
     {
-        $sender = $this->message->user;
-        $profile = $sender->profile;
-
-        return [
-            'id'              => $this->message->id,
-            'conversation_id' => $this->message->conversation_id,
-            'body'            => $this->message->body,
-            'created_at'      => $this->message->created_at->toIso8601String(),
-            'user'            => [
-                'id'      => $sender->id,
-                'name'    => $profile->gamer_tag ?? $sender->username,
-                'initial' => strtoupper(substr($profile->gamer_tag ?? $sender->username, 0, 1)),
-                'color'   => $profile->avatar_color ?? '#7c3aed',
-            ],
-        ];
+        return $this->message->toChatArray();
     }
 }
