@@ -37,14 +37,14 @@
           <div class="dashboard-page__home-header">
             <div class="dashboard-page__home-title-row">
               <h2 class="dashboard-page__home-title">Hello, {{ activeGamerTag }}</h2>
-              <div class="dashboard-page__home-actions">
+              <!-- <div class="dashboard-page__home-actions">
                 <button class="dashboard-page__create-post-btn" @click="showCreatePostModal = true">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                   </svg>
                   Create Post
                 </button>
-              </div>
+              </div> -->
             </div>
 
             <!-- Dynamic Search & Game Filter Bar -->
