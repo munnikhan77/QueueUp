@@ -54,6 +54,17 @@ export const useChatStore = defineStore('chat', {
     // Every conversation we're subscribed to, not just the open one — so
     // new messages/status updates for background chats still arrive live.
     subscribedConversationIds: new Set<number>(),
+    // A toast for the last message that arrived while its conversation
+    // wasn't the one actively open — cleared automatically after a few
+    // seconds, or immediately if the user opens that conversation.
+    notification: null as {
+      id: number
+      conversationId: number
+      senderName: string
+      senderInitial: string
+      senderColor: string
+      body: string
+    } | null,
   }),
 
   getters: {
@@ -153,6 +164,7 @@ export const useChatStore = defineStore('chat', {
     },
 
     async openConversation(conversationId: number) {
+      if (this.notification?.conversationId === conversationId) this.notification = null
       if (this.activeConversationId === conversationId) return
       this.activeConversationId = conversationId
 
@@ -234,8 +246,23 @@ export const useChatStore = defineStore('chat', {
         } else {
           if (conv) conv.unreadCount += 1
           this.markDelivered(message.conversationId, message.id)
+          // activeConversationId is null unless the Chats page currently has
+          // this exact conversation open, so this fires whenever the message
+          // arrives while the user is elsewhere in the app.
+          this.notification = {
+            id: message.id,
+            conversationId: message.conversationId,
+            senderName: message.sender.name,
+            senderInitial: message.sender.initial,
+            senderColor: message.sender.color,
+            body: message.isDeleted ? 'This message was unsent' : (message.body || ''),
+          }
         }
       }
+    },
+
+    dismissNotification(id: number) {
+      if (this.notification?.id === id) this.notification = null
     },
 
     handleDeleted(conversationId: number, messageId: number) {
