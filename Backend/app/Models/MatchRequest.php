@@ -39,4 +39,9 @@ class MatchRequest extends Model
     {
         return $this->members()->count() >= $this->max_players;
     }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class)->orderBy('id');
+    }
 }

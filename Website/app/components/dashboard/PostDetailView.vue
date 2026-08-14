@@ -125,23 +125,60 @@
         <div class="pdv__section">
           <h4 class="pdv__section-title">
             Comments
-            <span class="pdv__cmt-count">{{ comments.length }}</span>
+            <span class="pdv__cmt-count">{{ commentsStore.countFor(apiId) }}</span>
           </h4>
 
-          <div class="pdv__comments-list">
-            <div v-for="(cmt, i) in comments" :key="i" class="pdv__cmt">
-              <div class="pdv__cmt-avatar" :style="{ background: cmt.color }">{{ cmt.initial }}</div>
+          <div v-if="commentsStore.loadingByPost[apiId]" class="pdv__cmt-empty">Loading comments…</div>
+          <div v-else-if="comments.length === 0" class="pdv__cmt-empty">No comments yet — start the conversation.</div>
+
+          <div v-else class="pdv__comments-list">
+            <div v-for="cmt in comments" :key="cmt.id" class="pdv__cmt">
+              <div class="pdv__cmt-avatar" :style="{ background: cmt.author.color }">{{ cmt.author.initial }}</div>
               <div class="pdv__cmt-body">
                 <div class="pdv__cmt-header">
-                  <span class="pdv__cmt-name">{{ cmt.name }}</span>
-                  <span class="pdv__cmt-flag">{{ cmt.flag }}</span>
-                  <span class="pdv__cmt-time">{{ cmt.time }}</span>
-                  <button class="pdv__cmt-more">···</button>
+                  <span class="pdv__cmt-name">{{ cmt.author.name }}</span>
+                  <span v-if="cmt.editedAt && !cmt.isDeleted" class="pdv__cmt-edited">(edited)</span>
+                  <span class="pdv__cmt-time">{{ formatTime(cmt.createdAt) }}</span>
                 </div>
-                <p class="pdv__cmt-text">{{ cmt.text }}</p>
-                <button class="pdv__cmt-reply">↩ Reply</button>
+
+                <template v-if="cmt.isDeleted">
+                  <p class="pdv__cmt-text pdv__cmt-text--deleted">🚫 This comment was deleted</p>
+                </template>
+                <template v-else-if="editingCommentId === cmt.id">
+                  <div class="pdv__cmt-edit-row">
+                    <input v-model="editingBody" class="pdv__cmt-edit-input" @keydown.enter="submitEdit(cmt.id)" @keydown.esc="cancelEdit" />
+                    <button class="pdv__cmt-edit-save" @click="submitEdit(cmt.id)">Save</button>
+                    <button class="pdv__cmt-edit-cancel" @click="cancelEdit">Cancel</button>
+                  </div>
+                </template>
+                <template v-else>
+                  <div v-if="cmt.replyTo" class="pdv__cmt-reply-quote">
+                    <strong>{{ cmt.replyTo.senderName }}</strong>
+                    <span>{{ cmt.replyTo.isDeleted ? 'This comment was deleted' : cmt.replyTo.body }}</span>
+                  </div>
+                  <p class="pdv__cmt-text">{{ cmt.body }}</p>
+                </template>
+
+                <div v-if="!cmt.isDeleted && editingCommentId !== cmt.id" class="pdv__cmt-actions">
+                  <button class="pdv__cmt-like" :class="{ 'pdv__cmt-like--active': cmt.likedByMe }" @click="commentsStore.toggleLike(apiId, cmt.id)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" :fill="cmt.likedByMe ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    <span v-if="cmt.likeCount > 0">{{ cmt.likeCount }}</span>
+                  </button>
+                  <button class="pdv__cmt-reply" @click="startReply(cmt)">↩ Reply</button>
+                  <button v-if="cmt.isMine" class="pdv__cmt-reply" @click="startEdit(cmt)">Edit</button>
+                  <button v-if="cmt.isMine || isHost" class="pdv__cmt-reply pdv__cmt-reply--danger" @click="removeComment(cmt.id)">Delete</button>
+                </div>
               </div>
             </div>
+          </div>
+
+          <!-- Reply preview -->
+          <div v-if="replyingTo" class="pdv__cmt-reply-preview">
+            <div>
+              <strong>Replying to {{ replyingTo.author.name }}</strong>
+              <span>{{ replyingTo.body }}</span>
+            </div>
+            <button @click="replyingTo = null">✕</button>
           </div>
 
           <!-- Comment input -->
@@ -179,15 +216,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useDashboardStore } from '~/stores/dashboard'
 import { useAuthStore } from '~/stores/auth'
+import { useCommentsStore, type PostComment } from '~/stores/comments'
 
 const store = useDashboardStore()
 const authStore = useAuthStore()
+const commentsStore = useCommentsStore()
 
 interface PostData {
   id: string | number
+  apiId?: number
   game: string
   platform?: string
   userId?: number | string
@@ -219,6 +259,9 @@ const emit = defineEmits<{
 
 const showSessionModal = ref(false)
 const newComment = ref('')
+const replyingTo = ref<PostComment | null>(null)
+const editingCommentId = ref<number | null>(null)
+const editingBody = ref('')
 
 // Game banner — use our generated Apex banner for Apex Legends posts, else gradient
 const bannerSrc = computed(() =>
@@ -234,24 +277,67 @@ const allTags = computed(() => [
   { label: 'Europe', icon: '🌍' },
 ])
 
-const comments = ref([
-  { name: 'jandon96', initial: 'J', color: '#7c3aed', flag: '🇷🇺', time: '4 days ago', text: 'слыш' },
-  { name: 'jandon96', initial: 'J', color: '#7c3aed', flag: '🇷🇺', time: '4 days ago', text: 'добавь в дисе jandon96' },
-  { name: 'LMD', initial: 'L', color: '#0ea5e9', flag: '', time: '2 days ago', text: 'GG, looking for a squad too!' },
-])
+const apiId = computed(() => props.post.apiId ?? 0)
+const comments = computed(() => commentsStore.commentsByPost[apiId.value] || [])
+const isHost = computed(() =>
+  props.post.userId != null && authStore.user != null && String(props.post.userId) === String(authStore.user.id)
+)
 
-function postComment() {
-  if (!newComment.value.trim()) return
-  comments.value.push({
-    name: 'You',
-    initial: 'Y',
-    color: '#4f46e5',
-    flag: '',
-    time: 'Just now',
-    text: newComment.value.trim(),
-  })
-  store.addPostComment(props.post.id)
+function formatTime(iso: string) {
+  const date = new Date(iso)
+  const diffMs = Date.now() - date.getTime()
+  const mins = Math.floor(diffMs / 60000)
+  if (mins < 1) return 'Just now'
+  if (mins < 60) return `${mins}m ago`
+  const hours = Math.floor(mins / 60)
+  if (hours < 24) return `${hours}h ago`
+  const days = Math.floor(hours / 24)
+  return `${days}d ago`
+}
+
+function loadComments() {
+  if (apiId.value) commentsStore.fetchComments(apiId.value)
+}
+
+onMounted(loadComments)
+watch(() => props.post.apiId, loadComments)
+
+async function postComment() {
+  const body = newComment.value.trim()
+  if (!body || !apiId.value) return
   newComment.value = ''
+  const replyId = replyingTo.value?.id ?? null
+  replyingTo.value = null
+  await commentsStore.postComment(apiId.value, body, replyId)
+}
+
+function startReply(cmt: PostComment) {
+  editingCommentId.value = null
+  replyingTo.value = cmt
+}
+
+function startEdit(cmt: PostComment) {
+  replyingTo.value = null
+  editingCommentId.value = cmt.id
+  editingBody.value = cmt.body || ''
+}
+
+function cancelEdit() {
+  editingCommentId.value = null
+  editingBody.value = ''
+}
+
+async function submitEdit(commentId: number) {
+  const body = editingBody.value.trim()
+  if (!body || !apiId.value) return
+  await commentsStore.editComment(apiId.value, commentId, body)
+  cancelEdit()
+}
+
+function removeComment(commentId: number) {
+  if (!apiId.value) return
+  if (!confirm('Delete this comment?')) return
+  commentsStore.deleteComment(apiId.value, commentId)
 }
 
 const isJoinLeaveBusy = ref(false)
@@ -624,6 +710,125 @@ async function handleLeave() {
   transition: color 0.15s;
 }
 .pdv__cmt-reply:hover { color: #6366f1; }
+.pdv__cmt-reply--danger:hover { color: #ef4444; }
+
+.pdv__cmt-empty {
+  font-size: 12.5px;
+  color: #5a5c78;
+  padding: 10px 0;
+}
+
+.pdv__cmt-edited {
+  font-size: 11px;
+  color: #3e405a;
+  font-style: italic;
+}
+
+.pdv__cmt-text--deleted {
+  font-style: italic;
+  color: #5a5c78;
+}
+
+.pdv__cmt-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pdv__cmt-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: #5a5c78;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s;
+}
+.pdv__cmt-like:hover { color: #ec4899; }
+.pdv__cmt-like--active { color: #ec4899; }
+
+.pdv__cmt-reply-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: rgba(255,255,255,0.03);
+  border-left: 2px solid #3e405a;
+  border-radius: 4px;
+  padding: 5px 8px;
+  margin-bottom: 5px;
+  font-size: 11.5px;
+}
+.pdv__cmt-reply-quote strong { color: #c4c6dc; font-size: 11px; }
+.pdv__cmt-reply-quote span {
+  color: #5a5c78;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdv__cmt-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.pdv__cmt-edit-input {
+  flex: 1;
+  background: #1e1f30;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: #e0e2f0;
+  font-family: inherit;
+  outline: none;
+}
+.pdv__cmt-edit-save, .pdv__cmt-edit-cancel {
+  background: none;
+  border: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.pdv__cmt-edit-save { color: #6366f1; }
+.pdv__cmt-edit-cancel { color: #5a5c78; }
+
+.pdv__cmt-reply-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #1e1f30;
+  border-left: 3px solid #6366f1;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+.pdv__cmt-reply-preview strong { display: block; color: #c4c6dc; font-size: 11.5px; }
+.pdv__cmt-reply-preview span {
+  color: #5a5c78;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 320px;
+}
+.pdv__cmt-reply-preview button {
+  background: none;
+  border: none;
+  color: #5a5c78;
+  cursor: pointer;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.pdv__cmt-reply-preview button:hover { color: #fff; }
 
 /* Comment input */
 .pdv__cmt-input-row {

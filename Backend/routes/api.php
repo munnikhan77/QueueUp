@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MatchRequestController;
 use App\Http\Controllers\ProfileController;
@@ -46,6 +47,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/matches',         [MatchRequestController::class, 'store']);
     Route::post('/matches/{id}/join',[MatchRequestController::class, 'join']);
     Route::delete('/matches/{id}/leave', [MatchRequestController::class, 'leave']);
+
+    // Comments on match requests
+    Route::get('/matches/{id}/comments',                     [CommentController::class, 'index']);
+    Route::post('/matches/{id}/comments',                     [CommentController::class, 'store']);
+    Route::put('/matches/{id}/comments/{commentId}',          [CommentController::class, 'update']);
+    Route::delete('/matches/{id}/comments/{commentId}',       [CommentController::class, 'destroy']);
+    Route::post('/matches/{id}/comments/{commentId}/like',    [CommentController::class, 'toggleLike']);
 
     // Team Invitations
     Route::get('/invitations',              [TeamInvitationController::class, 'index']);

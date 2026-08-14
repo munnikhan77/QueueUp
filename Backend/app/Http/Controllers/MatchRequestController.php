@@ -15,7 +15,7 @@ class MatchRequestController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = MatchRequest::with(['user.profile', 'members.profile'])
+        $query = MatchRequest::with(['user.profile', 'members.profile'])->withCount('comments')
             ->where('status', 'open');
 
         if ($request->filled('game') && $request->game !== 'All Games') {
@@ -75,7 +75,7 @@ class MatchRequestController extends Controller
 
         return response()->json([
             'message' => 'Match request created successfully',
-            'match'   => $match->load(['user.profile', 'members.profile']),
+            'match'   => $match->load(['user.profile', 'members.profile'])->loadCount('comments'),
         ], 201);
     }
 
@@ -85,7 +85,7 @@ class MatchRequestController extends Controller
      */
     public function join(Request $request, int $id): JsonResponse
     {
-        $match = MatchRequest::with(['user.profile', 'members.profile'])->findOrFail($id);
+        $match = MatchRequest::with(['user.profile', 'members.profile'])->withCount('comments')->findOrFail($id);
         $user = $request->user();
 
         if ($match->status !== 'open') {
@@ -109,7 +109,7 @@ class MatchRequestController extends Controller
             'joined_at' => now(),
         ]);
 
-        $match->refresh()->load(['user.profile', 'members.profile']);
+        $match->refresh()->load(['user.profile', 'members.profile'])->loadCount('comments');
 
         if ($match->members->count() >= $match->max_players) {
             $match->update(['status' => 'filled']);
@@ -127,7 +127,7 @@ class MatchRequestController extends Controller
      */
     public function leave(Request $request, int $id): JsonResponse
     {
-        $match = MatchRequest::with(['user.profile', 'members.profile'])->findOrFail($id);
+        $match = MatchRequest::with(['user.profile', 'members.profile'])->withCount('comments')->findOrFail($id);
         $user = $request->user();
 
         if ($match->user_id === $user->id) {
@@ -144,7 +144,7 @@ class MatchRequestController extends Controller
             $match->update(['status' => 'open']);
         }
 
-        $match->refresh()->load(['user.profile', 'members.profile']);
+        $match->refresh()->load(['user.profile', 'members.profile'])->loadCount('comments');
 
         return response()->json([
             'message' => 'You left the squad.',

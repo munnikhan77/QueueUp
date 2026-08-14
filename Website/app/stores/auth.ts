@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { useChatStore } from './chat'
+import { useCommentsStore } from './comments'
 
 export interface AuthUser {
   id: string | number
@@ -133,6 +134,7 @@ export const useAuthStore = defineStore('auth', {
         // they don't linger (or leak into a different user's session on
         // the same tab).
         useChatStore().unsubscribeAll()
+        useCommentsStore().unsubscribeAll()
       }
     },
 

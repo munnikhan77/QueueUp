@@ -806,7 +806,7 @@ export const useDashboardStore = defineStore('dashboard', {
         members,
         joinedByMe,
         sentTimeAgo: 'Just now',
-        commentCount: 0,
+        commentCount: m.comments_count ?? 0,
         isLive: m.status === 'open',
         discordInviteUrl: m.discord_invite_url || null,
       }
@@ -982,11 +982,5 @@ export const useDashboardStore = defineStore('dashboard', {
       }
     },
 
-    addPostComment(postId: string | number) {
-      const p = this.recommendedPosts.find((item) => item.id === postId)
-      if (p) {
-        p.commentCount = (p.commentCount || 0) + 1
-      }
-    },
   },
 })
