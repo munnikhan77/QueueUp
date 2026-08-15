@@ -13,6 +13,7 @@ use App\Http\Controllers\MatchRequestController;
 use App\Http\Controllers\PlatformStatsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TeamInvitationController;
+use App\Http\Controllers\TermsController;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,7 @@ Route::get('/blog',        [BlogController::class, 'index']);
 Route::get('/blog/{slug}', [BlogController::class, 'show']);
 Route::get('/faqs',        [FaqController::class, 'index']);
 Route::get('/stats',       [PlatformStatsController::class, 'index']);
+Route::get('/terms',       [TermsController::class, 'show']);
 
 // Protected routes (requires valid Sanctum token)
 Route::middleware('auth:sanctum')->group(function () {
@@ -134,5 +136,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/faqs',            [AdminController::class, 'createFaq']);
         Route::put('/faqs/{id}',        [AdminController::class, 'updateFaq']);
         Route::delete('/faqs/{id}',     [AdminController::class, 'deleteFaq']);
+
+        // Terms of Use
+        Route::get('/terms',            [AdminController::class, 'getTerms']);
+        Route::post('/terms',           [AdminController::class, 'saveTerms']);
     });
 });

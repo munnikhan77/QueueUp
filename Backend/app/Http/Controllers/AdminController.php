@@ -7,6 +7,7 @@ use App\Models\Faq;
 use App\Models\Game;
 use App\Models\MatchRequest;
 use App\Models\PlayerProfile;
+use App\Models\TermsOfUse;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -416,5 +417,37 @@ class AdminController extends Controller
         if ($err = $this->guard($request)) return $err;
         Faq::findOrFail($id)->delete();
         return response()->json(['message' => 'FAQ deleted.']);
+    }
+
+    // ─── Terms of Use ────────────────────────────────────────
+
+    public function getTerms(Request $request): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+        $terms = TermsOfUse::latest()->first();
+        return response()->json($terms);
+    }
+
+    public function saveTerms(Request $request): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+
+        $validated = $request->validate([
+            'title'          => 'sometimes|string|max:255',
+            'content'        => 'required|string',
+            'version'        => 'sometimes|string|max:50',
+            'effective_date' => 'sometimes|nullable|date',
+            'is_published'   => 'sometimes|boolean',
+        ]);
+
+        // Single-document pattern — always update the latest row, or create if none.
+        $terms = TermsOfUse::latest()->first();
+        if ($terms) {
+            $terms->update($validated);
+        } else {
+            $terms = TermsOfUse::create($validated);
+        }
+
+        return response()->json(['message' => 'Terms of Use saved.', 'terms' => $terms]);
     }
 }
