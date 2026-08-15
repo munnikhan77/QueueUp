@@ -923,4 +923,49 @@ input:checked + .profile-page__slider:before {
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 700px) {
+  .profile-page__header-container {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .profile-page__header-title {
+    order: -1;
+    width: 100%;
+  }
+
+  .profile-page__toast {
+    top: 76px;
+    right: 12px;
+    left: 12px;
+  }
+
+  .profile-page__main {
+    margin-top: 20px;
+    padding: 0 16px;
+  }
+
+  .profile-page__form-section {
+    padding: 16px;
+  }
+
+  .profile-page__input,
+  .profile-page__select,
+  .profile-page__textarea {
+    font-size: 16px;
+  }
+
+  .profile-page__bottom-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .profile-page__bottom-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
 </style>

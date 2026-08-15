@@ -677,4 +677,61 @@ function triggerLaunch() {
   .launch-footer { flex-direction: column; gap: 14px; text-align: center; }
   .comms-panel { flex-direction: column; gap: 14px; text-align: center; }
 }
+
+@media (max-width: 560px) {
+  .lobby-modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .lobby-modal {
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .lobby-modal__header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 16px;
+  }
+
+  .lobby-modal__header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .lobby-modal__body {
+    padding: 18px 16px;
+  }
+
+  .squad-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .squad-slot-card {
+    height: 116px;
+    padding: 10px;
+  }
+
+  .comms-actions {
+    flex-wrap: wrap;
+  }
+
+  .comms-btn {
+    flex: 1;
+  }
+
+  .btn-launch-game {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .squad-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

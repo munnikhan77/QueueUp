@@ -590,4 +590,18 @@ function handleSocialSignUp(provider: string) {
 .auth-page__link:hover {
   color: #a78bfa;
 }
+
+@media (max-width: 420px) {
+  .auth-page {
+    padding: 24px 12px;
+  }
+
+  .auth-page__card {
+    padding: 24px 18px;
+  }
+
+  .auth-page__social {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

@@ -791,4 +791,49 @@ function postComment() {
 .active-listing__send-btn:hover {
   color: #4044ed;
 }
+
+/* ── Responsive ─────────────────────────────────────── */
+@media (max-width: 600px) {
+  .active-listing__hero {
+    height: 170px;
+  }
+
+  .active-listing__content {
+    padding: 16px;
+    gap: 18px;
+  }
+
+  .active-listing__profile-card {
+    padding: 18px 14px;
+  }
+
+  .active-listing__avatar {
+    width: 72px;
+    height: 72px;
+    font-size: 28px;
+  }
+
+  .active-listing__session-body {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .active-listing__candidate {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .active-listing__candidate-actions {
+    width: 100%;
+  }
+
+  .active-listing__btn-invite {
+    width: 100%;
+    text-align: center;
+  }
+
+  .active-listing__comment-input {
+    font-size: 16px;
+  }
+}
 </style>

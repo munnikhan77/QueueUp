@@ -1467,4 +1467,70 @@ const matchedTeammates = computed(() => {
     flex-direction: column;
   }
 }
+
+@media (max-width: 600px) {
+  .ft-wizard {
+    padding: 18px 16px;
+    min-height: 0;
+  }
+
+  .ft-wizard__title {
+    font-size: 21px;
+    margin-bottom: 18px;
+  }
+
+  .ft-wizard__stepper {
+    margin-bottom: 22px;
+  }
+
+  .ft-wizard__step-line {
+    max-width: 60px;
+  }
+
+  .ft-wizard__platform-row,
+  .ft-wizard__mic-row {
+    flex-wrap: wrap;
+  }
+
+  .ft-wizard__results-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ft-wizard__results-banner {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .ft-wizard__btn-reset {
+    margin-left: 0;
+  }
+
+  .ft-banner-card {
+    padding: 16px;
+  }
+
+  .ft-banner-card__art-wrap {
+    height: 160px;
+  }
+}
+
+@media (max-width: 400px) {
+  .ft-wizard__platform-btn,
+  .ft-wizard__mic-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .ft-wizard__btn-next {
+    width: 100%;
+  }
+
+  .ft-step2-actions {
+    justify-content: stretch;
+  }
+
+  .ft-wizard__btn-publish {
+    width: 100%;
+  }
+}
 </style>

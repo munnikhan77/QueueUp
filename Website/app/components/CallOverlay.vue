@@ -291,6 +291,31 @@ watch(
   padding: 10px 18px;
   border-radius: 10px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+
+@media (max-width: 400px) {
+  .call-avatar {
+    width: 80px;
+    height: 80px;
+    font-size: 28px;
+  }
+
+  .call-avatar--large {
+    width: 108px;
+    height: 108px;
+    font-size: 40px;
+  }
+
+  .call-btn {
+    width: 52px;
+    height: 52px;
+  }
+
+  .call-actions {
+    gap: 20px;
+  }
 }
 
 .call-fade-enter-active,

@@ -3,7 +3,7 @@
     <!-- Top Mobile Promo Banner -->
 
     <!-- Main Chats Grid Layout -->
-    <div class="chats-layout">
+    <div class="chats-layout" :class="{ 'chats-layout--chat-open': !!activeChat }">
       <!-- Left Sidebar: Conversations List -->
       <div class="chats-sidebar">
         <h2 class="chats-sidebar__title">Chats</h2>
@@ -48,6 +48,9 @@
           <!-- Active Chat Header -->
           <div class="chats-header">
             <div class="chats-header__left">
+              <button class="chats-back-btn" title="Back to chats" @click="chatStore.closeActiveConversation()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
               <div class="chats-item__avatar-wrap">
                 <div
                   class="chats-item__avatar"
@@ -398,8 +401,65 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 800px) {
+  .chats-container {
+    height: calc(100vh - 180px);
+    min-height: 420px;
+  }
+
   .chats-layout {
     grid-template-columns: 1fr;
+  }
+
+  /* Show one pane at a time, like a mobile messaging app */
+  .chats-sidebar {
+    display: flex;
+  }
+
+  .chats-main {
+    display: none;
+  }
+
+  .chats-layout--chat-open .chats-sidebar {
+    display: none;
+  }
+
+  .chats-layout--chat-open .chats-main {
+    display: flex;
+  }
+
+  .chats-back-btn {
+    display: flex;
+  }
+
+  .chats-header {
+    padding: 12px 14px;
+  }
+
+  .chats-messages {
+    padding: 14px;
+  }
+
+  .chats-bubble {
+    max-width: 82%;
+  }
+
+  .chats-input-area {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .chats-reply-preview__body span,
+  .chats-bubble__reply-quote span {
+    max-width: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chats-input {
+    font-size: 16px;
+  }
+
+  .chats-bubble {
+    max-width: 88%;
   }
 }
 
@@ -577,6 +637,22 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.chats-back-btn {
+  display: none;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  padding: 4px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chats-back-btn:hover {
+  color: #ffffff;
 }
 
 .chats-header__name {

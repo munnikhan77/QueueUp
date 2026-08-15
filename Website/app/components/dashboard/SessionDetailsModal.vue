@@ -219,6 +219,8 @@ setInterval(() => { now.value = new Date() }, 30000)
   border-radius: 14px;
   width: 380px;
   max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
   padding: 22px 24px 24px;
   display: flex;
   flex-direction: column;

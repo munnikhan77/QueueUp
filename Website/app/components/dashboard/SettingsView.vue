@@ -1213,4 +1213,46 @@ input:checked + .settings-view__slider:before {
   line-height: 1.4;
   margin-top: 4px;
 }
+
+/* ── Responsive ──────────────────────────────────────── */
+@media (max-width: 480px) {
+  .settings-view__subnav {
+    gap: 16px;
+    overflow-x: auto;
+  }
+
+  .settings-view__form-row--2col {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-view__avatar {
+    width: 96px;
+    height: 96px;
+    font-size: 44px;
+  }
+
+  .settings-view__section-card {
+    padding: 16px;
+  }
+
+  .settings-view__row-item,
+  .settings-view__toggle-banner,
+  .settings-view__time-row,
+  .settings-view__security-row,
+  .settings-view__discord-banner,
+  .settings-view__notif-item {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .settings-view__select-wrap--sm {
+    width: 100%;
+  }
+
+  .settings-view__input,
+  .settings-view__select,
+  .settings-view__textarea {
+    font-size: 16px;
+  }
+}
 </style>

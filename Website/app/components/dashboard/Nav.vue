@@ -28,7 +28,7 @@
           </svg>
         </div>
         <span class="top-nav__logo-text">
-          QueueUp<sup class="top-nav__beta-tag">beta</sup>
+          QueueUp
         </span>
       </NuxtLink>
 
@@ -49,7 +49,7 @@
       <div class="top-nav__actions">
         <!-- Find Teammates CTA Button -->
         <button class="top-nav__btn-find" @click="$emit('tabClick', 'Discover')">
-          Find teammates
+          <span>Find teammates</span>
         </button>
 
         <!-- Notification Bell Icon with Yellow Badge -->
@@ -195,16 +195,6 @@ function handleSignOut() {
   display: flex;
   align-items: flex-start;
   font-family: inherit;
-}
-
-.top-nav__beta-tag {
-  font-size: 10px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.65);
-  margin-left: 2px;
-  vertical-align: super;
-  text-transform: lowercase;
-  line-height: 1;
 }
 
 /* ── Center Tabs / Links ─────────────────────────────── */
@@ -430,11 +420,34 @@ function handleSignOut() {
 @media (max-width: 640px) {
   .top-nav__inner {
     padding: 0 14px;
+    gap: 8px;
   }
 
   .top-nav__tabs {
     display: none;
   }
+
+  .top-nav__actions {
+    gap: 8px;
+  }
+
+  .top-nav__logo-text {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 400px) {
+  .top-nav__btn-find {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 340px) {
+  .top-nav__btn-find {
+    display: none;
+  }
 }
 </style>
+
 

@@ -80,6 +80,8 @@ async function openIt() {
   position: fixed;
   top: 20px;
   right: 20px;
+  left: 20px;
+  margin-left: auto;
   z-index: 99999;
   display: flex;
   align-items: center;
@@ -94,6 +96,14 @@ async function openIt() {
   text-align: left;
   font-family: inherit;
   color: inherit;
+}
+
+@media (max-width: 400px) {
+  .chat-toast {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+  }
 }
 
 .chat-toast:hover {

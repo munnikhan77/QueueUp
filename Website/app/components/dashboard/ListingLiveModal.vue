@@ -625,4 +625,31 @@ function handleStart() {
 .modal-leave-to {
   opacity: 0;
 }
+
+/* ── Responsive ─────────────────────────── */
+@media (max-width: 480px) {
+  .listing-modal__backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .listing-modal__dialog {
+    max-width: 100%;
+    max-height: 92vh;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .listing-modal__header {
+    padding: 16px 18px;
+  }
+
+  .listing-modal__body {
+    padding: 18px;
+  }
+
+  .listing-modal__input,
+  .listing-modal__select {
+    font-size: 16px;
+  }
+}
 </style>

@@ -419,4 +419,42 @@ const saved = ref(props.isSaved || false)
   background: #3730a3;
   transform: translateY(-1px);
 }
+
+/* ── Responsive ─────────────────────────────────── */
+@media (max-width: 480px) {
+  .pc-card {
+    padding: 14px 14px;
+    gap: 12px;
+  }
+
+  .pc-top {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .pc-user__name {
+    font-size: 16px;
+  }
+
+  .pc-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 15px;
+  }
+
+  .pc-sched {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pc-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pc-btn-view {
+    width: 100%;
+    text-align: center;
+  }
+}
 </style>

@@ -269,4 +269,18 @@ function handleNext() {
 .modal-fade-leave-to {
   opacity: 0;
 }
+
+@media (max-width: 420px) {
+  .welcome-modal__overlay {
+    padding: 12px;
+  }
+
+  .welcome-modal__card {
+    padding: 24px 18px 20px;
+  }
+
+  .welcome-modal__next-btn {
+    width: 100%;
+  }
+}
 </style>

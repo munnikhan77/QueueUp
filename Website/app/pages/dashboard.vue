@@ -486,6 +486,10 @@ useHead({
 }
 
 /* ── Home Feed ─────────────────────────── */
+/* Bounded to the viewport (minus the sticky top nav + this layout's own
+   padding, same 80px nav allowance the sidebar uses below) so the feed
+   list scrolls in its own region instead of the whole page — the title,
+   search box, and filter pills stay in view while you scroll posts. */
 .dashboard-page__home-feed {
   display: flex;
   flex-direction: column;
@@ -493,6 +497,7 @@ useHead({
   max-width: 660px;
   width: 100%;
   padding: 4px 0;
+  height: calc(100vh - 80px - 32px);
 }
 
 .dashboard-page__home-header {
@@ -501,6 +506,7 @@ useHead({
   gap: 14px;
   margin-bottom: 8px;
   width: 100%;
+  flex-shrink: 0;
 }
 
 .dashboard-page__home-title {
@@ -514,6 +520,10 @@ useHead({
   display: flex;
   flex-direction: column;
   gap: 16px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 4px 12px 0;
 }
 
 /* ── Dashboard Layout (Sidebar + Body) ─── */
@@ -814,6 +824,12 @@ useHead({
   border-radius: 9px;
   padding: 8px 14px;
   width: 100%;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.dashboard-page__search-box:focus-within {
+  border-color: rgba(64, 68, 237, 0.55);
+  box-shadow: 0 0 0 3px rgba(64, 68, 237, 0.14);
 }
 
 .dashboard-page__search-input {
@@ -844,6 +860,18 @@ useHead({
   gap: 8px;
   overflow-x: auto;
   padding-bottom: 4px;
+  /* Restyling this scrollbar consistently isn't possible across browsers
+     (Chromium honors ::-webkit-scrollbar; Firefox/Windows ignores it and
+     falls back to a full-size native bar with arrow buttons instead). A
+     pill row like this doesn't need a visible scrollbar to be usable —
+     the trailing pill is already cut off at the edge as a scroll hint —
+     so hide it outright everywhere instead of chasing per-browser styles. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.dashboard-page__game-pills::-webkit-scrollbar {
+  display: none;
 }
 
 .dashboard-page__game-pill {
@@ -1025,6 +1053,65 @@ useHead({
 }
 .cpm-submit-btn:hover {
   background: #4f46e5;
+}
+
+/* ── Responsive ─────────────────────────── */
+@media (max-width: 768px) {
+  .dashboard-page__layout {
+    padding: 12px 12px calc(72px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+
+  .dashboard-page__home-feed {
+    height: calc(100vh - 80px - 12px - 72px - env(safe-area-inset-bottom));
+  }
+
+  .dashboard-page__home-title {
+    font-size: 19px;
+  }
+
+  .dashboard-page__toast {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    padding: 12px 14px;
+  }
+
+  .cpm-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .cpm-modal {
+    max-width: 100%;
+    border-radius: 14px 14px 0 0;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .cpm-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-page__layout {
+    padding: 10px 10px calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .dashboard-page__home-feed {
+    height: calc(100vh - 80px - 10px - 68px - env(safe-area-inset-bottom));
+  }
+
+  .dashboard-page__search-input {
+    font-size: 16px;
+  }
+
+  .dashboard-page__home-title {
+    font-size: 18px;
+  }
 }
 </style>
 

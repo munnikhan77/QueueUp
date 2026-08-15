@@ -863,4 +863,71 @@ async function handleLeave() {
   transition: background 0.15s;
 }
 .pdv__cmt-send:hover { background: rgba(79,70,229,0.15); }
+
+/* ── Responsive ──────────────────────────────────── */
+@media (max-width: 700px) {
+  .pdv__layout {
+    flex-direction: column;
+  }
+
+  .pdv__profile-panel {
+    width: 100%;
+    min-width: 0;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .pdv__avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .pdv__pname {
+    text-align: left;
+  }
+
+  .pdv__pmeta {
+    align-items: flex-start;
+  }
+
+  .pdv__chat-btn {
+    width: auto;
+    margin-top: 0;
+    margin-left: auto;
+    align-self: center;
+    padding: 8px 16px;
+  }
+
+  .pdv__banner {
+    height: 150px;
+  }
+
+  .pdv__section {
+    padding: 14px 14px;
+  }
+
+  .pdv__cmt-reply-preview span,
+  .pdv__cmt-reply-quote span {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .pdv__profile-panel {
+    flex-wrap: wrap;
+  }
+
+  .pdv__chat-btn {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .pdv__cmt-input {
+    font-size: 16px;
+  }
+}
 </style>

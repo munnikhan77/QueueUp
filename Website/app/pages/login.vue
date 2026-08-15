@@ -526,4 +526,26 @@ function handleSocialSignIn(provider: string) {
 .fade-leave-to {
   opacity: 0;
 }
+
+@media (max-width: 420px) {
+  .signin-page__header {
+    padding: 0 16px;
+  }
+
+  .signin-page__main {
+    padding: 24px 16px;
+  }
+
+  .signin-page__input {
+    font-size: 16px;
+  }
+
+  .signin-page__social-row {
+    flex-wrap: wrap;
+  }
+
+  .signin-page__social-btn {
+    flex: 1 1 30%;
+  }
+}
 </style>

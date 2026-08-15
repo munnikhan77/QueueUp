@@ -155,4 +155,10 @@ const computedType = computed(() => {
   font-size: 12px;
   color: #ef4444;
 }
+
+@media (max-width: 480px) {
+  .auth-input__field {
+    font-size: 16px;
+  }
+}
 </style>

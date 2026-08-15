@@ -545,4 +545,49 @@ input:checked + .modal-card__slider:before {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* ── Responsive ─────────────────────────── */
+@media (max-width: 560px) {
+  .modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal-card {
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding: 18px;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .modal-card__grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-card__recipient {
+    flex-wrap: wrap;
+  }
+
+  .modal-card__recipient-stats {
+    align-items: flex-start;
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .modal-card__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .modal-card__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .modal-card__select,
+  .modal-card__textarea {
+    font-size: 16px;
+  }
+}
 </style>

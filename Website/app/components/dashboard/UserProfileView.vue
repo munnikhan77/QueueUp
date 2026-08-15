@@ -782,5 +782,40 @@ function handleSendComment() {
 .user-profile__send-btn:hover {
   color: #5865f2;
 }
+
+/* ── Responsive ─────────────────────────────────────── */
+@media (max-width: 600px) {
+  .user-profile__card {
+    padding: 18px 14px;
+  }
+
+  .user-profile__hero-banner {
+    height: 190px;
+  }
+
+  .user-profile__hero-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .user-profile__bump-btn span,
+  .user-profile__bump-btn {
+    font-size: 11.5px;
+    padding: 5px 12px;
+  }
+
+  .user-profile__detail-content {
+    padding: 16px;
+  }
+
+  .user-profile__activity-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .user-profile__comment-input {
+    font-size: 16px;
+  }
+}
 </style>
 

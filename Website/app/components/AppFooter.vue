@@ -273,5 +273,9 @@
   .footer__inner {
     padding: 0 20px;
   }
+  .footer__bottom {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }
 </style>

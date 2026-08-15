@@ -315,4 +315,61 @@ function handleFeedback() {
   opacity: 0;
   transform: translateY(6px);
 }
+
+/* ── Responsive: bottom tab bar on small screens ──────── */
+@media (max-width: 768px) {
+  .sidebar,
+  .sidebar--collapsed {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: auto;
+    width: 100%;
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    gap: 0;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    z-index: 900;
+  }
+
+  .sidebar__nav {
+    flex-direction: row;
+    justify-content: space-around;
+    flex: 1;
+    gap: 0;
+  }
+
+  .sidebar__nav-item {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 4px;
+    width: auto;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sidebar__label {
+    display: block !important;
+    font-size: 10px;
+    max-width: 100%;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar__spacer,
+  .sidebar__cta,
+  .sidebar__divider,
+  .sidebar__collapse-btn {
+    display: none;
+  }
+}
 </style>

@@ -93,6 +93,16 @@ img {
   padding: var(--section-padding);
 }
 
+@media (max-width: 480px) {
+  :root {
+    --section-padding: 56px 16px;
+  }
+
+  .container {
+    padding: 0 16px;
+  }
+}
+
 /* Gradient text utility */
 .gradient-text-cyan {
   background: linear-gradient(135deg, var(--color-cyan), var(--color-teal));
