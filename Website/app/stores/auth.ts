@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { useChatStore } from './chat'
 import { useCommentsStore } from './comments'
+import { useCallStore } from './call'
 
 export interface AuthUser {
   id: string | number
@@ -135,6 +136,7 @@ export const useAuthStore = defineStore('auth', {
         // the same tab).
         useChatStore().unsubscribeAll()
         useCommentsStore().unsubscribeAll()
+        useCallStore().teardown()
       }
     },
 

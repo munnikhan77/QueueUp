@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CallController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
@@ -74,6 +75,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/conversations/{id}/read',                [ChatController::class, 'markRead']);
     Route::post('/conversations/{id}/delivered',            [ChatController::class, 'markDelivered']);
     Route::post('/conversations/{id}/typing',               [ChatController::class, 'typing']);
+
+    // Audio calling
+    Route::post('/conversations/{id}/calls',                        [CallController::class, 'store']);
+    Route::post('/conversations/{id}/calls/{callId}/signal',        [CallController::class, 'signal']);
+    Route::post('/conversations/{id}/calls/{callId}/answer',        [CallController::class, 'answer']);
+    Route::post('/conversations/{id}/calls/{callId}/end',           [CallController::class, 'end']);
 
     // Admin routes (additional admin guard inside controller)
     Route::prefix('admin')->group(function () {

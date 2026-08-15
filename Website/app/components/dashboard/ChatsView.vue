@@ -63,6 +63,12 @@
                 </div>
               </div>
             </div>
+
+            <div class="chats-header__actions">
+              <button class="chats-header__action-btn" title="Call" :disabled="!!callStore.activeCall" @click="startCall()">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </button>
+            </div>
           </div>
 
           <!-- Chat Messages Area -->
@@ -185,6 +191,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useChatStore, type ChatMessage } from '~/stores/chat'
+import { useCallStore } from '~/stores/call'
 
 const props = defineProps<{
   // Real user id to open (or start) a conversation with.
@@ -192,6 +199,7 @@ const props = defineProps<{
 }>()
 
 const chatStore = useChatStore()
+const callStore = useCallStore()
 const newMessage = ref('')
 const messagesEl = ref<HTMLElement | null>(null)
 const replyingTo = ref<ChatMessage | null>(null)
@@ -208,6 +216,11 @@ const forwardTargets = computed(() =>
 function formatTime(iso: string | null) {
   if (!iso) return ''
   return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
+}
+
+function startCall() {
+  if (!activeChat.value?.otherUser || !chatStore.activeConversationId) return
+  callStore.startCall(chatStore.activeConversationId, activeChat.value.otherUser)
 }
 
 async function scrollToBottom() {
@@ -597,6 +610,12 @@ onBeforeUnmount(() => {
 
 .chats-header__action-btn:hover {
   color: #ffffff;
+}
+
+.chats-header__action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  color: rgba(255, 255, 255, 0.5);
 }
 
 /* Messages Area */

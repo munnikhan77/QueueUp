@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { useAuthStore } from './auth'
+import { useCallStore } from './call'
 
 export interface ChatOtherUser {
   id: number | string
@@ -206,6 +207,18 @@ export const useChatStore = defineStore('chat', {
         })
         .listen('.user.typing', (e: any) => {
           this.handleTyping(e.conversation_id, e.is_typing)
+        })
+        .listen('.call.ringing', (e: any) => {
+          useCallStore().handleRinging(e)
+        })
+        .listen('.call.signal', (e: any) => {
+          useCallStore().handleSignal(e)
+        })
+        .listen('.call.accepted', (e: any) => {
+          useCallStore().handleAccepted(e)
+        })
+        .listen('.call.ended', (e: any) => {
+          useCallStore().handleEnded(e)
         })
     },
 

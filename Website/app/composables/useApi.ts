@@ -12,8 +12,15 @@ export function useApi<T = any>(path: string, options: FetchOptions<'json'> = {}
   if (authStore.token) {
     headers.set('Authorization', `Bearer ${authStore.token}`)
   }
+  // Lets Laravel's broadcast(...)->toOthers() actually exclude this tab —
+  // without it, the server can't tell which socket the request came from
+  // and rebroadcasts to every subscriber, including the sender.
+  if (import.meta.client) {
+    const socketId = useNuxtApp().$echo?.socketId?.()
+    if (socketId) headers.set('X-Socket-Id', socketId)
+  }
 
-  return $fetch<T>(`${config.public.apiBase}/api${path}`, {
+  return $fetch<T>(`${lanAware(config.public.apiBase)}/api${path}`, {
     ...options,
     headers,
   }).catch((err: any) => {

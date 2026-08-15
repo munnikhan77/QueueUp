@@ -10,7 +10,7 @@ export default defineNuxtPlugin(() => {
   const echo = new Echo({
     broadcaster: 'reverb',
     key: config.public.reverbAppKey,
-    wsHost: config.public.reverbHost,
+    wsHost: lanAware(config.public.reverbHost),
     wsPort: config.public.reverbPort,
     wssPort: config.public.reverbPort,
     forceTLS: config.public.reverbScheme === 'https',
