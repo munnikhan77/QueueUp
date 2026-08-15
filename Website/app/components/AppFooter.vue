@@ -60,8 +60,8 @@
         <div class="footer__nav-col">
           <h4 class="footer__nav-title">Legal</h4>
           <ul class="footer__nav-list">
-            <li><a href="#" class="footer__nav-link">Terms of use</a></li>
-            <li><a href="#" class="footer__nav-link">Privacy Policy</a></li>
+            <li><NuxtLink to="/terms" class="footer__nav-link">Terms of use</NuxtLink></li>
+            <li><NuxtLink to="/privacy" class="footer__nav-link">Privacy Policy</NuxtLink></li>
             <li><a href="#" class="footer__nav-link">Cookie Settings</a></li>
           </ul>
 
