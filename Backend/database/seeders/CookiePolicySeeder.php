@@ -36,7 +36,7 @@ class CookiePolicySeeder extends Seeder
 <p>We may update this Cookie Policy periodically. Significant changes will be communicated via the platform.</p>
 
 <h2>6. Contact Us</h2>
-<p>Questions about our use of cookies can be sent to <strong>legal@queueup.gg</strong> or through our <a href="/contact">Contact page</a>.</p>
+<p>Questions about our use of cookies can be sent to <strong>munnikhan8879@gmail.com</strong> or through our <a href="/contact">Contact page</a>.</p>
 HTML,
             ]
         );

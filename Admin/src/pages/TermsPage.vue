@@ -163,7 +163,7 @@ async function load() {
       form.effective_date = data.effective_date ? data.effective_date.substring(0, 10) : ''
       form.is_published   = !!data.is_published
     }
-  } catch (e) {
+  } catch {
     $q.notify({ type: 'warning', message: 'No Terms found — start writing below.' })
   } finally {
     loading.value = false

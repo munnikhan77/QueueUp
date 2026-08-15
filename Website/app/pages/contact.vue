@@ -10,7 +10,7 @@
           <p class="contact-hero__sub">Have a question, bug report, or partnership inquiry? We'd love to hear from you.</p>
           <div class="contact-hero__chips">
             <span class="contact-chip"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M12 2a10 10 0 1 1 0 20A10 10 0 0 1 12 2zm0 5v5l3 3"/></svg> Reply within 24–48h</span>
-            <span class="contact-chip"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/></svg> legal@queueup.gg</span>
+            <span class="contact-chip"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/></svg> munnikhan8879@gmail.com</span>
           </div>
         </div>
       </section>
@@ -137,7 +137,7 @@ const contactCards = [
     title: 'Email Us',
     desc: 'Reach the team directly for serious inquiries.',
     icon: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/></svg>`,
-    link: { href: 'mailto:legal@queueup.gg', label: 'legal@queueup.gg' },
+    link: { href: 'mailto:munnikhan8879@gmail.com', label: 'munnikhan8879@gmail.com' },
   },
   {
     title: 'Discord Community',
@@ -149,7 +149,7 @@ const contactCards = [
     title: 'Legal & Privacy',
     desc: 'For GDPR, data requests, or legal matters.',
     icon: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-    link: { href: 'mailto:legal@queueup.gg', label: 'legal@queueup.gg' },
+    link: { href: 'mailto:munnikhan8879@gmail.com', label: 'munnikhan8879@gmail.com' },
   },
 ]
 

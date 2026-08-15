@@ -58,7 +58,7 @@ class PrivacyPolicySeeder extends Seeder
 <p>We use essential cookies to keep you logged in and remember your preferences. You can control non-essential cookies through our Cookie Settings panel. Disabling cookies may affect platform functionality.</p>
 
 <h2>6. Data Retention</h2>
-<p>We retain your account data for as long as your account is active. You may request deletion of your account and associated data at any time through the Settings page or by contacting us at <strong>legal@queueup.gg</strong>.</p>
+<p>We retain your account data for as long as your account is active. You may request deletion of your account and associated data at any time through the Settings page or by contacting us at <strong>munnikhan8879@gmail.com</strong>.</p>
 
 <h2>7. Your Rights</h2>
 <p>Depending on your location, you may have rights to:</p>
@@ -68,7 +68,7 @@ class PrivacyPolicySeeder extends Seeder
   <li>Object to or restrict certain processing</li>
   <li>Port your data to another service</li>
 </ul>
-<p>To exercise these rights, contact us at <strong>legal@queueup.gg</strong>.</p>
+<p>To exercise these rights, contact us at <strong>munnikhan8879@gmail.com</strong>.</p>
 
 <h2>8. Children's Privacy</h2>
 <p>QueueUp is not directed to children under 13. We do not knowingly collect data from children. If we discover we have collected such data, it will be promptly deleted.</p>
@@ -80,7 +80,7 @@ class PrivacyPolicySeeder extends Seeder
 <p>We may update this Privacy Policy periodically. Significant changes will be communicated via the platform. Continued use after updates constitutes acceptance of the revised policy.</p>
 
 <h2>11. Contact Us</h2>
-<p>For privacy-related questions or requests, contact us at <strong>legal@queueup.gg</strong> or through our <a href="/contact">Contact page</a>.</p>
+<p>For privacy-related questions or requests, contact us at <strong>munnikhan8879@gmail.com</strong> or through our <a href="/contact">Contact page</a>.</p>
 HTML,
             ]
         );

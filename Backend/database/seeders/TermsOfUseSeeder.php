@@ -55,7 +55,7 @@ class TermsOfUseSeeder extends Seeder
 <p>We may update these Terms at any time. Continued use of the Platform after changes constitutes acceptance of the revised Terms. We will notify users of significant changes via the Platform.</p>
 
 <h2>11. Contact</h2>
-<p>For questions about these Terms, please contact us through the Contact page or at <strong>legal@queueup.gg</strong>.</p>
+<p>For questions about these Terms, please contact us through the Contact page or at <strong>munnikhan8879@gmail.com</strong>.</p>
 HTML,
             ]
         );
