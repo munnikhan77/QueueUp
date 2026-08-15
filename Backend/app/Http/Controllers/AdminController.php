@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BlogPost;
+use App\Models\Faq;
+use App\Models\Game;
 use App\Models\MatchRequest;
 use App\Models\PlayerProfile;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
@@ -17,6 +22,29 @@ class AdminController extends Controller
             return response()->json(['message' => 'Forbidden. Admins only.'], 403);
         }
         return null;
+    }
+
+    /**
+     * Slugify $name for $table, appending -2, -3, ... on collision so the
+     * slug column's unique constraint never rejects an otherwise-valid save.
+     */
+    private function uniqueSlug(string $table, string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name);
+        $slug = $base;
+        $i = 2;
+
+        while (
+            DB::table($table)
+                ->where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = "{$base}-{$i}";
+            $i++;
+        }
+
+        return $slug;
     }
 
     // ─── Overview Stats ──────────────────────────────────────
@@ -191,5 +219,202 @@ class AdminController extends Controller
         if ($err = $this->guard($request)) return $err;
         MatchRequest::findOrFail($id)->delete();
         return response()->json(['message' => 'Match request deleted.']);
+    }
+
+    // ─── Games ───────────────────────────────────────────────
+
+    public function listGames(Request $request): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+
+        $query = Game::orderBy('sort_order')->orderBy('name');
+
+        if ($request->filled('search')) {
+            $query->where('name', 'like', "%{$request->search}%");
+        }
+
+        return response()->json($query->paginate(20));
+    }
+
+    public function createGame(Request $request): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+
+        $validated = $request->validate([
+            'name'       => 'required|string|max:255|unique:games,name',
+            'icon'       => 'sometimes|string|max:10',
+            'genre'      => 'sometimes|nullable|string|max:255',
+            'is_active'  => 'sometimes|boolean',
+            'sort_order' => 'sometimes|integer',
+        ]);
+
+        $validated['slug'] = $this->uniqueSlug('games', $validated['name']);
+
+        $game = Game::create($validated);
+
+        return response()->json(['message' => 'Game created.', 'game' => $game], 201);
+    }
+
+    public function updateGame(Request $request, int $id): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+
+        $game = Game::findOrFail($id);
+
+        $validated = $request->validate([
+            'name'       => "sometimes|string|max:255|unique:games,name,{$id}",
+            'icon'       => 'sometimes|string|max:10',
+            'genre'      => 'sometimes|nullable|string|max:255',
+            'is_active'  => 'sometimes|boolean',
+            'sort_order' => 'sometimes|integer',
+        ]);
+
+        if (isset($validated['name']) && $validated['name'] !== $game->name) {
+            $validated['slug'] = $this->uniqueSlug('games', $validated['name'], $id);
+        }
+
+        $game->update($validated);
+
+        return response()->json(['message' => 'Game updated.', 'game' => $game]);
+    }
+
+    public function deleteGame(Request $request, int $id): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+        Game::findOrFail($id)->delete();
+        return response()->json(['message' => 'Game deleted.']);
+    }
+
+    // ─── Blog Posts ──────────────────────────────────────────
+
+    public function listBlogPosts(Request $request): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+
+        $query = BlogPost::with('user')->orderBy('created_at', 'desc');
+
+        if ($request->filled('search')) {
+            $query->where('title', 'like', "%{$request->search}%");
+        }
+
+        if ($request->filled('status')) {
+            $query->where('is_published', $request->status === 'published');
+        }
+
+        return response()->json($query->paginate(20));
+    }
+
+    public function showBlogPost(Request $request, int $id): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+        $post = BlogPost::with('user')->findOrFail($id);
+        return response()->json($post);
+    }
+
+    public function createBlogPost(Request $request): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+
+        $validated = $request->validate([
+            'title'            => 'required|string|max:255',
+            'excerpt'          => 'sometimes|nullable|string|max:500',
+            'body'             => 'required|string',
+            'cover_image_url'  => 'sometimes|nullable|url|max:2048',
+            'is_published'     => 'sometimes|boolean',
+        ]);
+
+        $validated['slug'] = $this->uniqueSlug('blog_posts', $validated['title']);
+        $validated['user_id'] = $request->user()->id;
+
+        if (! empty($validated['is_published'])) {
+            $validated['published_at'] = now();
+        }
+
+        $post = BlogPost::create($validated);
+
+        return response()->json(['message' => 'Blog post created.', 'post' => $post], 201);
+    }
+
+    public function updateBlogPost(Request $request, int $id): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+
+        $post = BlogPost::findOrFail($id);
+
+        $validated = $request->validate([
+            'title'            => 'sometimes|string|max:255',
+            'excerpt'          => 'sometimes|nullable|string|max:500',
+            'body'             => 'sometimes|string',
+            'cover_image_url'  => 'sometimes|nullable|url|max:2048',
+            'is_published'     => 'sometimes|boolean',
+        ]);
+
+        if (isset($validated['title']) && $validated['title'] !== $post->title) {
+            $validated['slug'] = $this->uniqueSlug('blog_posts', $validated['title'], $id);
+        }
+
+        if (($validated['is_published'] ?? null) === true && ! $post->published_at) {
+            $validated['published_at'] = now();
+        }
+
+        $post->update($validated);
+
+        return response()->json(['message' => 'Blog post updated.', 'post' => $post]);
+    }
+
+    public function deleteBlogPost(Request $request, int $id): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+        BlogPost::findOrFail($id)->delete();
+        return response()->json(['message' => 'Blog post deleted.']);
+    }
+
+    // ─── FAQs ────────────────────────────────────────────────
+
+    public function listFaqs(Request $request): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+        return response()->json(Faq::orderBy('sort_order')->orderBy('created_at')->paginate(20));
+    }
+
+    public function createFaq(Request $request): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+
+        $validated = $request->validate([
+            'question'     => 'required|string|max:500',
+            'answer'       => 'required|string',
+            'sort_order'   => 'sometimes|integer',
+            'is_published' => 'sometimes|boolean',
+        ]);
+
+        $faq = Faq::create($validated);
+
+        return response()->json(['message' => 'FAQ created.', 'faq' => $faq], 201);
+    }
+
+    public function updateFaq(Request $request, int $id): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+
+        $faq = Faq::findOrFail($id);
+
+        $validated = $request->validate([
+            'question'     => 'sometimes|string|max:500',
+            'answer'       => 'sometimes|string',
+            'sort_order'   => 'sometimes|integer',
+            'is_published' => 'sometimes|boolean',
+        ]);
+
+        $faq->update($validated);
+
+        return response()->json(['message' => 'FAQ updated.', 'faq' => $faq]);
+    }
+
+    public function deleteFaq(Request $request, int $id): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+        Faq::findOrFail($id)->delete();
+        return response()->json(['message' => 'FAQ deleted.']);
     }
 }

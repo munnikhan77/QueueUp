@@ -411,7 +411,7 @@
             </div>
 
             <div class="ft-live-banner__footer">
-              <span>Created on QueueUp.gg</span>
+              <span>Created on QueueUp</span>
               <span>piku786</span>
             </div>
           </div>

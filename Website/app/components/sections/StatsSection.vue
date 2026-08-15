@@ -17,6 +17,7 @@
 import { useStatsStore } from '~/stores/stats'
 
 const store = useStatsStore()
+onMounted(() => store.fetchStats())
 </script>
 
 <style scoped>

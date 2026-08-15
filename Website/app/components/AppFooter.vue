@@ -5,7 +5,7 @@
       <div class="footer__grid">
         <!-- Brand & Tagline -->
         <div class="footer__brand-col">
-          <h3 class="footer__brand-title">QueueUp.gg</h3>
+          <h3 class="footer__brand-title">QueueUp</h3>
           <p class="footer__brand-text">
             The LFG platform that connects gamers for the ultimate team experience.
           </p>
@@ -39,8 +39,8 @@
         <div class="footer__nav-col">
           <h4 class="footer__nav-title">Product</h4>
           <ul class="footer__nav-list">
-            <li><a href="#" class="footer__nav-link">Blog</a></li>
-            <li><a href="#" class="footer__nav-link">FAQ</a></li>
+            <li><NuxtLink to="/blog" class="footer__nav-link">Blog</NuxtLink></li>
+            <li><NuxtLink to="/faq" class="footer__nav-link">FAQ</NuxtLink></li>
             <li><a href="#" class="footer__nav-link">Discord App</a></li>
             <li><a href="#" class="footer__nav-link">Google Play</a></li>
           </ul>
@@ -76,10 +76,10 @@
       <!-- Legal Disclaimers -->
       <div class="footer__disclaimers">
         <p>
-          QueueUp.gg is not affiliated with, endorsed, sponsored, or approved by any game publisher. All game titles, artwork, and associated imagery are trademarks and/or copyright material of their respective owners.
+          QueueUp is not affiliated with, endorsed, sponsored, or approved by any game publisher. All game titles, artwork, and associated imagery are trademarks and/or copyright material of their respective owners.
         </p>
         <p>
-          QueueUp.gg isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+          QueueUp isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
         </p>
         <p>
           Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. This material is not official and is not endorsed by Epic.
@@ -91,7 +91,7 @@
 
       <!-- Bottom Bar -->
       <div class="footer__bottom">
-        <span class="footer__copyright">© 2026 QueueUp.gg</span>
+        <span class="footer__copyright">© 2026 QueueUp</span>
         <span class="footer__tagline-bottom">Made for gamers, by gamers</span>
       </div>
     </div>

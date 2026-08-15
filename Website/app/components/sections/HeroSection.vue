@@ -7,7 +7,7 @@
       <!-- Live badge -->
       <div class="hero__badge">
         <span class="hero__badge-dot"></span>
-        <span class="hero__badge-text">{{ store.playersOnline.toLocaleString() }} players online right now</span>
+        <span class="hero__badge-text">{{ store.badgeText }}</span>
       </div>
 
       <!-- Headline -->
@@ -39,21 +39,21 @@
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
             <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
           </svg>
-          <span class="hero__mini-label">84,000+ registered players</span>
+          <span class="hero__mini-label">{{ store.miniStats[0].label }}</span>
         </div>
         <span class="hero__mini-divider"></span>
         <div class="hero__mini-stat">
           <svg class="hero__mini-icon hero__mini-icon--cyan" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
           </svg>
-          <span class="hero__mini-label">Match in under 60 seconds</span>
+          <span class="hero__mini-label">{{ store.miniStats[1].label }}</span>
         </div>
         <span class="hero__mini-divider"></span>
         <div class="hero__mini-stat">
           <svg class="hero__mini-icon hero__mini-icon--purple" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
-          <span class="hero__mini-label">Reputation-verified players</span>
+          <span class="hero__mini-label">{{ store.miniStats[2].label }}</span>
         </div>
       </div>
 
@@ -92,8 +92,7 @@ import { useHeroStore } from '~/stores/hero'
 
 const store = useHeroStore()
 
-onMounted(() => store.startLiveCounter())
-onUnmounted(() => store.stopLiveCounter())
+onMounted(() => store.loadStats())
 </script>
 
 <style scoped>

@@ -9,7 +9,7 @@
       </div>
 
       <!-- Grid -->
-      <div class="games__grid">
+      <div v-if="!loading" class="games__grid">
         <!-- Featured row (4 cols) -->
         <div class="games__row games__row--featured">
           <div
@@ -18,17 +18,14 @@
             class="games__card card"
           >
             <div class="games__card-top">
-              <span class="games__emoji">{{ game.emoji }}</span>
-              <span class="games__online" :class="game.onlineColorClass">
-                {{ game.online.toLocaleString() }} online
-              </span>
+              <span class="games__emoji">{{ game.icon }}</span>
             </div>
             <h3 class="games__card-name">{{ game.name }}</h3>
             <span class="games__card-genre">{{ game.genre }}</span>
           </div>
         </div>
 
-        <!-- Secondary row (3 + 1 placeholder) -->
+        <!-- Secondary row -->
         <div class="games__row games__row--secondary">
           <div
             v-for="game in secondaryGames"
@@ -36,10 +33,7 @@
             class="games__card card"
           >
             <div class="games__card-top">
-              <span class="games__emoji">{{ game.emoji }}</span>
-              <span class="games__online" :class="game.onlineColorClass">
-                {{ game.online.toLocaleString() }} online
-              </span>
+              <span class="games__emoji">{{ game.icon }}</span>
             </div>
             <h3 class="games__card-name">{{ game.name }}</h3>
             <span class="games__card-genre">{{ game.genre }}</span>
@@ -61,9 +55,10 @@
 import { useGamesStore } from '~/stores/games'
 
 const store = useGamesStore()
+const { games, loading } = useGames()
 
-const featuredGames = computed(() => store.games.filter(g => g.featured))
-const secondaryGames = computed(() => store.games.filter(g => !g.featured))
+const featuredGames = computed(() => games.value.slice(0, 4))
+const secondaryGames = computed(() => games.value.slice(4))
 </script>
 
 <style scoped>
@@ -110,7 +105,6 @@ const secondaryGames = computed(() => store.games.filter(g => !g.featured))
 .games__card-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   margin-bottom: 4px;
 }
 
@@ -123,18 +117,6 @@ const secondaryGames = computed(() => store.games.filter(g => !g.featured))
   opacity: 0.4;
   font-size: 24px;
 }
-
-/* Online dot + count */
-.games__online {
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.online-red    { color: #f87171; }
-.online-green  { color: #34d399; }
-.online-cyan   { color: #22d3ee; }
-.online-yellow { color: #fbbf24; }
-.online-purple { color: #a78bfa; }
 
 /* Names */
 .games__card-name {

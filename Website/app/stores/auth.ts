@@ -10,6 +10,7 @@ export interface AuthUser {
   email: string
   avatar?: string
   provider?: string
+  role?: 'player' | 'admin'
   avatarInitial?: string
   avatarColor?: string
 }

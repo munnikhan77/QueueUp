@@ -2,11 +2,15 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FaqController;
+use App\Http\Controllers\GameController;
 use App\Http\Controllers\MatchRequestController;
+use App\Http\Controllers\PlatformStatsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TeamInvitationController;
 use Illuminate\Support\Facades\Broadcast;
@@ -25,6 +29,13 @@ Route::prefix('auth')->group(function () {
     Route::get('/{provider}/redirect', [AuthController::class, 'redirectToProvider']);
     Route::get('/{provider}/callback', [AuthController::class, 'handleProviderCallback']);
 });
+
+// Public content (games catalog, blog, FAQ, landing stats)
+Route::get('/games',       [GameController::class, 'index']);
+Route::get('/blog',        [BlogController::class, 'index']);
+Route::get('/blog/{slug}', [BlogController::class, 'show']);
+Route::get('/faqs',        [FaqController::class, 'index']);
+Route::get('/stats',       [PlatformStatsController::class, 'index']);
 
 // Protected routes (requires valid Sanctum token)
 Route::middleware('auth:sanctum')->group(function () {
@@ -104,5 +115,24 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/match-requests',             [AdminController::class, 'listMatchRequests']);
         Route::put('/match-requests/{id}',        [AdminController::class, 'updateMatchRequest']);
         Route::delete('/match-requests/{id}',     [AdminController::class, 'deleteMatchRequest']);
+
+        // Games
+        Route::get('/games',            [AdminController::class, 'listGames']);
+        Route::post('/games',           [AdminController::class, 'createGame']);
+        Route::put('/games/{id}',       [AdminController::class, 'updateGame']);
+        Route::delete('/games/{id}',    [AdminController::class, 'deleteGame']);
+
+        // Blog
+        Route::get('/blog',             [AdminController::class, 'listBlogPosts']);
+        Route::get('/blog/{id}',        [AdminController::class, 'showBlogPost']);
+        Route::post('/blog',            [AdminController::class, 'createBlogPost']);
+        Route::put('/blog/{id}',        [AdminController::class, 'updateBlogPost']);
+        Route::delete('/blog/{id}',     [AdminController::class, 'deleteBlogPost']);
+
+        // FAQs
+        Route::get('/faqs',             [AdminController::class, 'listFaqs']);
+        Route::post('/faqs',            [AdminController::class, 'createFaq']);
+        Route::put('/faqs/{id}',        [AdminController::class, 'updateFaq']);
+        Route::delete('/faqs/{id}',     [AdminController::class, 'deleteFaq']);
     });
 });

@@ -1,0 +1,16 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const page = await (await browser.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
+page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE ERR at', page.url(), ':', m.text()); });
+await page.goto('http://localhost:3000/login', { waitUntil: 'networkidle' });
+await page.fill('input[type="text"], input[name="login"], input[type="email"]', 'admin@queueup.gg');
+await page.fill('input[type="password"]', 'Admin@123');
+await page.click('button[type="submit"]');
+await page.waitForURL('**/dashboard', { timeout: 15000 }).catch(() => {});
+console.log('--- now going to /admin/games ---');
+await page.goto('http://localhost:3000/admin/games', { waitUntil: 'networkidle' });
+await page.waitForTimeout(1500);
+console.log('--- now going to /dashboard ---');
+await page.goto('http://localhost:3000/dashboard', { waitUntil: 'networkidle' });
+await page.waitForTimeout(1500);
+await browser.close();

@@ -210,6 +210,173 @@ img {
   background: rgba(255, 255, 255, 0.05);
 }
 
+/* ─── Admin form fields ───────────────────────────────────── */
+/* Shared by every AdminFormModal's slotted form (games/blog/faq) — same
+   tokens as the dashboard's Create Post modal (.cpm-*), lifted here since
+   scoped styles on AdminFormModal.vue can't reach slot content supplied
+   by the pages that use it. */
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.admin-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #a8aac5;
+}
+
+.admin-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.admin-input,
+.admin-select,
+.admin-textarea {
+  background: #20213a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-family: inherit;
+  outline: none;
+}
+
+.admin-select option {
+  background: #161728;
+  color: #ffffff;
+}
+
+.admin-textarea {
+  resize: vertical;
+}
+
+.admin-checkbox-field label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #c4c6dc;
+  cursor: pointer;
+}
+
+/* ─── Admin page chrome ───────────────────────────────────── */
+.admin-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.admin-page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 4px;
+}
+
+.admin-page-sub {
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.admin-add-btn {
+  background: var(--color-indigo);
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-add-btn:hover {
+  background: #4f46e5;
+}
+
+.admin-toolbar {
+  margin-bottom: 16px;
+}
+
+.admin-search-input {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  padding: 9px 14px;
+  color: var(--color-text);
+  font-size: 13.5px;
+  font-family: inherit;
+  outline: none;
+  width: 100%;
+  max-width: 320px;
+}
+
+.admin-search-input:focus {
+  border-color: rgba(99, 102, 241, 0.5);
+}
+
+.admin-icon-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+
+.admin-icon-btn:hover {
+  color: var(--color-text);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.admin-icon-btn--danger:hover {
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.admin-badge--green {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.admin-badge--gray {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-subtle);
+}
+
+.admin-badge--red {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
 /* ─── Scrollbar ───────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 6px;

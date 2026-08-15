@@ -23,11 +23,9 @@
 <script setup lang="ts">
 import { watch, onMounted } from 'vue'
 import { useChatStore } from '~/stores/chat'
-import { useDashboardStore } from '~/stores/dashboard'
 import { useAuthStore } from '~/stores/auth'
 
 const chatStore = useChatStore()
-const dashboardStore = useDashboardStore()
 const authStore = useAuthStore()
 
 // This component is mounted globally (app.vue), so it's the one reliable
@@ -69,9 +67,8 @@ function dismiss() {
 async function openIt() {
   const conversationId = chatStore.notification?.conversationId
   if (conversationId == null) return
-  dashboardStore.setActiveTab('Chats')
   await chatStore.openConversation(conversationId)
-  await navigateTo('/dashboard')
+  await navigateTo('/chat')
 }
 </script>
 

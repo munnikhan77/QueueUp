@@ -101,6 +101,13 @@ export interface UserListing {
   createdAtAgo: string
 }
 
+export interface PendingChatPerson {
+  userId: number | string
+  name: string
+  initial: string
+  avatarBg?: string
+}
+
 export const useDashboardStore = defineStore('dashboard', {
   state: () => ({
     // Navigation tabs - Home set active by default
@@ -111,6 +118,17 @@ export const useDashboardStore = defineStore('dashboard', {
       { label: 'Settings', active: false },
       { label: 'My profile', active: false },
     ],
+
+    // Guards the one-time dashboard bootstrap fetch (fetchDashboard/
+    // fetchInvitations/fetchPublicProfiles/fetchLfgPosts) so navigating
+    // between the now-separate tab routes (/dashboard, /discover, /chat,
+    // /settings, /my-profile) doesn't re-fetch on every page mount.
+    initialized: false,
+
+    // Person to auto-open a chat with on the Chats page — set from other
+    // pages (e.g. "Start Chat" on a post) before navigating to /chat, since
+    // that navigation remounts the page and would otherwise lose local state.
+    pendingChatPerson: null as PendingChatPerson | null,
 
     // Active listing created by user
     userListing: {
@@ -479,6 +497,14 @@ export const useDashboardStore = defineStore('dashboard', {
       this.navTabs.forEach((tab) => {
         tab.active = tab.label.toLowerCase() === target
       })
+    },
+
+    setPendingChatPerson(person: PendingChatPerson) {
+      this.pendingChatPerson = person
+    },
+
+    clearPendingChatPerson() {
+      this.pendingChatPerson = null
     },
 
     async fetchDashboard() {

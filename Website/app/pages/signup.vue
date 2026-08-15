@@ -186,7 +186,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '~/stores/auth'
-import { useDashboardStore } from '~/stores/dashboard'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -259,9 +258,7 @@ async function handleSignup() {
 
   const success = await authStore.signup(username.value, email.value, password.value)
   if (success) {
-    const dashboardStore = useDashboardStore()
-    dashboardStore.setActiveTab('Find Teammates')
-    navigateTo('/dashboard')
+    navigateTo('/discover')
   }
 }
 

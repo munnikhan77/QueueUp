@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const page = await (await browser.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
+page.on('console', m => console.log('CONSOLE:', m.type(), m.text()));
+page.on('pageerror', e => console.log('PAGEERROR:', e.message));
+await page.goto('http://localhost:3000/login', { waitUntil: 'networkidle' });
+await page.fill('input[type="text"], input[name="login"], input[type="email"]', 'admin@queueup.gg');
+await page.fill('input[type="password"]', 'Admin@123');
+await page.click('button[type="submit"]');
+await page.waitForURL('**/dashboard', { timeout: 15000 }).catch(() => {});
+await page.waitForTimeout(2000);
+console.log('pill count:', await page.locator('.dashboard-page__game-pill').count());
+console.log('pills container html:', await page.locator('.dashboard-page__game-pills').innerHTML().catch(e => 'ERR: ' + e.message));
+await page.screenshot({ path: '/tmp/claude-1000/-home-munni-khan-Documents-QueueUp/b1d20f9d-d86f-4d1e-b057-790047081b03/scratchpad/debug-pills.png' });
+await browser.close();
