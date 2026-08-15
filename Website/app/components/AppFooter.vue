@@ -39,10 +39,10 @@
         <div class="footer__nav-col">
           <h4 class="footer__nav-title">Product</h4>
           <ul class="footer__nav-list">
-            <li><NuxtLink to="/blog" class="footer__nav-link">Blog</NuxtLink></li>
-            <li><NuxtLink to="/faq" class="footer__nav-link">FAQ</NuxtLink></li>
-            <li><a href="#" class="footer__nav-link">Discord App</a></li>
-            <li><a href="#" class="footer__nav-link">Google Play</a></li>
+            <li><NuxtLink to="/blog" class="footer__nav-link"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg> Blog</NuxtLink></li>
+            <li><NuxtLink to="/faq" class="footer__nav-link"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> FAQ</NuxtLink></li>
+            <li><a href="#" class="footer__nav-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg> Discord App</a></li>
+            <li><a href="#" class="footer__nav-link"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2" stroke="currentColor" stroke-width="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Google Play</a></li>
           </ul>
         </div>
 
@@ -50,9 +50,9 @@
         <div class="footer__nav-col">
           <h4 class="footer__nav-title">Company</h4>
           <ul class="footer__nav-list">
-            <li><a href="#" class="footer__nav-link">Join the Team</a></li>
-            <li><a href="#" class="footer__nav-link">Partner with Us</a></li>
-            <li><a href="#" class="footer__nav-link">Contact us</a></li>
+            <li><a href="#" class="footer__nav-link"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="M23 21v-2a4 4 0 0 0-3-3.87"/><path stroke="currentColor" stroke-width="2" d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Join the Team</a></li>
+            <li><a href="#" class="footer__nav-link"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg> Partner with Us</a></li>
+            <li><NuxtLink to="/contact" class="footer__nav-link"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/></svg> Contact us</NuxtLink></li>
           </ul>
         </div>
 
@@ -60,9 +60,9 @@
         <div class="footer__nav-col">
           <h4 class="footer__nav-title">Legal</h4>
           <ul class="footer__nav-list">
-            <li><NuxtLink to="/terms" class="footer__nav-link">Terms of use</NuxtLink></li>
-            <li><NuxtLink to="/privacy" class="footer__nav-link">Privacy Policy</NuxtLink></li>
-            <li><a href="#" class="footer__nav-link">Cookie Settings</a></li>
+            <li><NuxtLink to="/terms" class="footer__nav-link"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2"/></svg> Terms of use</NuxtLink></li>
+            <li><NuxtLink to="/privacy" class="footer__nav-link"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Privacy Policy</NuxtLink></li>
+            <li><NuxtLink to="/cookies" class="footer__nav-link"><svg width="13" height="13" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg> Cookie Settings</NuxtLink></li>
           </ul>
 
           <!-- Language Selector -->
@@ -71,6 +71,7 @@
             <button class="footer__lang-btn">RU</button>
           </div>
         </div>
+
       </div>
 
       <!-- Legal Disclaimers -->
@@ -201,6 +202,9 @@
   color: rgba(255, 255, 255, 0.45);
   text-decoration: none;
   transition: color 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .footer__nav-link:hover {
