@@ -80,4 +80,8 @@ export const api = {
     const q = new URLSearchParams(params).toString()
     return request('GET', `/admin/invitations${q ? '?' + q : ''}`)
   },
+
+  // Terms of Use
+  getTerms: () => request('GET', '/admin/terms'),
+  saveTerms: (data) => request('POST', '/admin/terms', data),
 }

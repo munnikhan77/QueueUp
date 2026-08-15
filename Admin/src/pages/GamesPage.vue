@@ -94,7 +94,7 @@
     </div>
 
     <!-- ── Create / Edit Dialog ── -->
-    <q-dialog v-model="dialog" persistent>
+    <q-dialog v-model="dialog">
       <q-card class="game-dialog">
         <q-card-section class="game-dialog__header">
           <div class="game-dialog__title">

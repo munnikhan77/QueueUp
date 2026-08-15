@@ -21,6 +21,7 @@ const routes = [
       { path: 'matches', component: () => import('@/pages/MatchesPage.vue') },
       { path: 'lobbies', component: () => import('@/pages/LobbiesPage.vue') },
       { path: 'games',   component: () => import('@/pages/GamesPage.vue') },
+      { path: 'terms',   component: () => import('@/pages/TermsPage.vue') },
     ],
   },
 
