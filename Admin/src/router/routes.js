@@ -22,6 +22,9 @@ const routes = [
       { path: 'lobbies', component: () => import('@/pages/LobbiesPage.vue') },
       { path: 'games',   component: () => import('@/pages/GamesPage.vue') },
       { path: 'terms',   component: () => import('@/pages/TermsPage.vue') },
+      { path: 'privacy', component: () => import('@/pages/PrivacyPage.vue') },
+      { path: 'cookie-policy', component: () => import('@/pages/CookiePolicyPage.vue') },
+      { path: 'contact', component: () => import('@/pages/ContactPage.vue') },
     ],
   },
 

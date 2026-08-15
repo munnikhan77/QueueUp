@@ -84,4 +84,20 @@ export const api = {
   // Terms of Use
   getTerms: () => request('GET', '/admin/terms'),
   saveTerms: (data) => request('POST', '/admin/terms', data),
+
+  // Privacy Policy
+  getPrivacy: () => request('GET', '/admin/privacy'),
+  savePrivacy: (data) => request('POST', '/admin/privacy', data),
+
+  // Cookie Policy
+  getCookiePolicy: () => request('GET', '/admin/cookie-policy'),
+  saveCookiePolicy: (data) => request('POST', '/admin/cookie-policy', data),
+
+  // Contact Messages
+  getContacts: (params = {}) => {
+    const q = new URLSearchParams(params).toString()
+    return request('GET', `/admin/contact${q ? '?' + q : ''}`)
+  },
+  updateContact: (id, data) => request('PUT', `/admin/contact/${id}`, data),
+  deleteContact: (id) => request('DELETE', `/admin/contact/${id}`),
 }

@@ -115,7 +115,10 @@ const mgmtItems = [
   { to: '/matches', icon: 'sports_esports', label: 'Match Requests' },
   { to: '/lobbies', icon: 'groups', label: 'Squad Lobbies & Invites' },
   { to: '/games', icon: 'gamepad', label: 'Games' },
+  { to: '/contact', icon: 'mail', label: 'Contact Messages' },
   { to: '/terms', icon: 'gavel', label: 'Terms of Use' },
+  { to: '/privacy', icon: 'privacy_tip', label: 'Privacy Policy' },
+  { to: '/cookie-policy', icon: 'cookie', label: 'Cookie Policy' },
 ]
 
 function handleLogout() {
