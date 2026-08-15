@@ -114,6 +114,7 @@ const mgmtItems = [
   { to: '/profiles', icon: 'person_pin', label: 'Player Profiles' },
   { to: '/matches', icon: 'sports_esports', label: 'Match Requests' },
   { to: '/lobbies', icon: 'groups', label: 'Squad Lobbies & Invites' },
+  { to: '/games', icon: 'gamepad', label: 'Games' },
 ]
 
 function handleLogout() {

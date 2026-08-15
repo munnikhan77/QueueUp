@@ -59,6 +59,15 @@ export const api = {
   updateMatchRequest: (id, data) => request('PUT', `/admin/match-requests/${id}`, data),
   deleteMatchRequest: (id) => request('DELETE', `/admin/match-requests/${id}`),
 
+  // Games
+  getGames: (params = {}) => {
+    const q = new URLSearchParams(params).toString()
+    return request('GET', `/admin/games${q ? '?' + q : ''}`)
+  },
+  createGame: (data) => request('POST', '/admin/games', data),
+  updateGame: (id, data) => request('PUT', `/admin/games/${id}`, data),
+  deleteGame: (id) => request('DELETE', `/admin/games/${id}`),
+
   // Public Squad Lobbies
   getLobbies: (params = {}) => {
     const q = new URLSearchParams(params).toString()
