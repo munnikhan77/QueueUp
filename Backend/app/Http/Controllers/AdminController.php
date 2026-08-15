@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\BlogPost;
+use App\Models\ContactMessage;
 use App\Models\Faq;
 use App\Models\Game;
 use App\Models\MatchRequest;
 use App\Models\PlayerProfile;
+use App\Models\PrivacyPolicy;
 use App\Models\TermsOfUse;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -449,5 +451,67 @@ class AdminController extends Controller
         }
 
         return response()->json(['message' => 'Terms of Use saved.', 'terms' => $terms]);
+    }
+
+    // ─── Privacy Policy ────────────────────────────────────────
+
+    public function getPrivacy(Request $request): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+        return response()->json(PrivacyPolicy::latest()->first());
+    }
+
+    public function savePrivacy(Request $request): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+        $validated = $request->validate([
+            'title'          => 'sometimes|string|max:255',
+            'content'        => 'required|string',
+            'version'        => 'sometimes|string|max:50',
+            'effective_date' => 'sometimes|nullable|date',
+            'is_published'   => 'sometimes|boolean',
+        ]);
+        $policy = PrivacyPolicy::latest()->first();
+        if ($policy) {
+            $policy->update($validated);
+        } else {
+            $policy = PrivacyPolicy::create($validated);
+        }
+        return response()->json(['message' => 'Privacy Policy saved.', 'policy' => $policy]);
+    }
+
+    // ─── Contact Messages ──────────────────────────────────────
+
+    public function listContacts(Request $request): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+        $q = ContactMessage::latest();
+        if ($request->filled('status')) {
+            $q->where('status', $request->status);
+        }
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $q->where(function ($query) use ($s) {
+                $query->where('name', 'like', "%{$s}%")
+                      ->orWhere('email', 'like', "%{$s}%")
+                      ->orWhere('subject', 'like', "%{$s}%");
+            });
+        }
+        return response()->json($q->paginate(20));
+    }
+
+    public function updateContact(Request $request, int $id): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+        $msg = ContactMessage::findOrFail($id);
+        $msg->update($request->validate(['status' => 'required|in:new,read,replied']));
+        return response()->json(['message' => 'Contact updated.', 'contact' => $msg]);
+    }
+
+    public function deleteContact(Request $request, int $id): JsonResponse
+    {
+        if ($err = $this->guard($request)) return $err;
+        ContactMessage::findOrFail($id)->delete();
+        return response()->json(['message' => 'Contact deleted.']);
     }
 }

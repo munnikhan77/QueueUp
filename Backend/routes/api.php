@@ -6,11 +6,13 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\MatchRequestController;
 use App\Http\Controllers\PlatformStatsController;
+use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TeamInvitationController;
 use App\Http\Controllers\TermsController;
@@ -31,13 +33,15 @@ Route::prefix('auth')->group(function () {
     Route::get('/{provider}/callback', [AuthController::class, 'handleProviderCallback']);
 });
 
-// Public content (games catalog, blog, FAQ, landing stats)
-Route::get('/games',       [GameController::class, 'index']);
-Route::get('/blog',        [BlogController::class, 'index']);
-Route::get('/blog/{slug}', [BlogController::class, 'show']);
-Route::get('/faqs',        [FaqController::class, 'index']);
-Route::get('/stats',       [PlatformStatsController::class, 'index']);
-Route::get('/terms',       [TermsController::class, 'show']);
+// Public content
+Route::get('/games',          [GameController::class, 'index']);
+Route::get('/blog',           [BlogController::class, 'index']);
+Route::get('/blog/{slug}',    [BlogController::class, 'show']);
+Route::get('/faqs',           [FaqController::class, 'index']);
+Route::get('/stats',          [PlatformStatsController::class, 'index']);
+Route::get('/terms',          [TermsController::class, 'show']);
+Route::get('/privacy',        [PrivacyController::class, 'show']);
+Route::post('/contact',       [ContactController::class, 'store']);
 
 // Protected routes (requires valid Sanctum token)
 Route::middleware('auth:sanctum')->group(function () {
@@ -140,5 +144,14 @@ Route::middleware('auth:sanctum')->group(function () {
         // Terms of Use
         Route::get('/terms',            [AdminController::class, 'getTerms']);
         Route::post('/terms',           [AdminController::class, 'saveTerms']);
+
+        // Privacy Policy
+        Route::get('/privacy',          [AdminController::class, 'getPrivacy']);
+        Route::post('/privacy',         [AdminController::class, 'savePrivacy']);
+
+        // Contact Messages
+        Route::get('/contact',          [AdminController::class, 'listContacts']);
+        Route::put('/contact/{id}',     [AdminController::class, 'updateContact']);
+        Route::delete('/contact/{id}',  [AdminController::class, 'deleteContact']);
     });
 });
