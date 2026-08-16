@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\TeamInvitation;
+use App\Notifications\TeamInvitationReceived;
+use App\Notifications\TeamInvitationResponded;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -63,6 +65,8 @@ class TeamInvitationController extends Controller
             'status'       => 'pending',
         ]);
 
+        $invitation->recipient->notify(new TeamInvitationReceived($invitation));
+
         return response()->json([
             'message' => 'Team invitation sent successfully!',
             'invitation' => $invitation,
@@ -84,6 +88,8 @@ class TeamInvitationController extends Controller
         ]);
 
         $teamInvitation->update(['status' => $validated['status']]);
+
+        $teamInvitation->sender->notify(new TeamInvitationResponded($teamInvitation));
 
         return response()->json([
             'message' => 'Invitation updated.',

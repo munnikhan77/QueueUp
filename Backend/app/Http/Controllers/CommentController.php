@@ -8,6 +8,8 @@ use App\Events\CommentPosted;
 use App\Events\CommentUpdated;
 use App\Models\Comment;
 use App\Models\MatchRequest;
+use App\Notifications\CommentLikedNotification;
+use App\Notifications\CommentPostedNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -59,6 +61,10 @@ class CommentController extends Controller
         $comment->loadCount('likes');
 
         broadcast(new CommentPosted($comment))->toOthers();
+
+        if ($matchRequest->user_id !== $request->user()->id) {
+            $matchRequest->user->notify(new CommentPostedNotification($comment));
+        }
 
         return response()->json($comment->toApiArray($request->user()->id), 201);
     }
@@ -123,6 +129,9 @@ class CommentController extends Controller
             $comment->likes()->detach($userId);
         } else {
             $comment->likes()->attach($userId);
+            if ($comment->user_id !== $userId) {
+                $comment->user->notify(new CommentLikedNotification($comment, $request->user()));
+            }
         }
 
         $likeCount = $comment->likes()->count();

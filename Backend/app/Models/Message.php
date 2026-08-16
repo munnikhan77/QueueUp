@@ -81,6 +81,7 @@ class Message extends Model
                 'name'    => $profile->gamer_tag ?? $sender->username,
                 'initial' => strtoupper(substr($profile->gamer_tag ?? $sender->username, 0, 1)),
                 'color'   => $profile->avatar_color ?? '#7c3aed',
+                'avatar'  => $sender->avatar,
             ],
         ];
     }

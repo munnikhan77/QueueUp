@@ -33,6 +33,16 @@ class User extends Authenticatable
         'epic_id',
         'riot_id',
         'avatar',
+        'notify_email_activity',
+        'notify_email_digest',
+        'notify_push',
+        'country',
+        'dob',
+        'gender',
+        'games',
+        'languages',
+        'interest',
+        'about_me',
     ];
 
     /**
@@ -51,9 +61,14 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'last_login_at'     => 'datetime',
+            'email_verified_at'      => 'datetime',
+            'password'               => 'hashed',
+            'last_login_at'          => 'datetime',
+            'notify_email_activity'  => 'boolean',
+            'notify_email_digest'    => 'boolean',
+            'notify_push'            => 'boolean',
+            'games'                  => 'array',
+            'languages'              => 'array',
         ];
     }
 

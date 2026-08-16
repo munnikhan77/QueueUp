@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BlogController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\MatchRequestController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PlatformStatsController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ProfileController;
@@ -55,6 +57,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me',      [AuthController::class, 'me']);
     });
 
+    // Account settings (Settings > Profile tab)
+    Route::post('/account',         [AccountController::class, 'update']);
+
     // Player Profile
     Route::get('/profile',          [ProfileController::class, 'show']);
     Route::post('/profile',         [ProfileController::class, 'update']);
@@ -81,6 +86,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index']);
+
+    // Notifications
+    Route::get('/notifications',                  [NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count',      [NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/read-all',         [NotificationController::class, 'markAllRead']);
+    Route::post('/notifications/{id}/read',        [NotificationController::class, 'markRead']);
+    Route::get('/notification-preferences',        [NotificationController::class, 'preferences']);
+    Route::put('/notification-preferences',        [NotificationController::class, 'updatePreferences']);
 
     // Chat / real-time messaging
     Route::get('/conversations',                          [ChatController::class, 'index']);

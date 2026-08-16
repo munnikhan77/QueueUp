@@ -302,6 +302,7 @@ class ChatController extends Controller
                 'name'    => $other->profile?->gamer_tag ?? $other->username,
                 'initial' => strtoupper(substr($other->profile?->gamer_tag ?? $other->username, 0, 1)),
                 'color'   => $other->profile?->avatar_color ?? '#7c3aed',
+                'avatar'  => $other->avatar,
             ] : null,
             'last_message'                    => $conversation->latestMessage?->is_deleted
                 ? 'This message was unsent'

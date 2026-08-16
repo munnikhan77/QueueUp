@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MatchRequest;
+use App\Notifications\MatchRequestJoined;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -108,6 +109,10 @@ class MatchRequestController extends Controller
             'is_host'   => false,
             'joined_at' => now(),
         ]);
+
+        if ($match->user_id !== $user->id) {
+            $match->user->notify(new MatchRequestJoined($match, $user));
+        }
 
         $match->refresh()->load(['user.profile', 'members.profile'])->loadCount('comments');
 
