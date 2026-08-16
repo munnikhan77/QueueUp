@@ -37,7 +37,7 @@
             @click="gameDropdownOpen = !gameDropdownOpen"
           >
             <div class="ft-dropdown__selected">
-              <span v-if="selectedGameObj" class="ft-dropdown__icon" v-html="selectedGameObj.icon"></span>
+              <span v-if="selectedGameObj" class="ft-dropdown__icon">{{ selectedGameObj.icon }}</span>
               <span class="ft-dropdown__text" :class="{ 'ft-dropdown__placeholder': !selectedGameObj }">
                 {{ selectedGameObj ? selectedGameObj.name : 'Select game' }}
               </span>
@@ -50,14 +50,14 @@
           <Transition name="dropdown-slide">
             <div v-if="gameDropdownOpen" class="ft-dropdown__menu">
               <button
-                v-for="game in games"
-                :key="game.name"
+                v-for="game in catalogGames"
+                :key="game.id"
                 type="button"
                 class="ft-dropdown__item"
                 :class="{ 'ft-dropdown__item--selected': form.game === game.name }"
                 @click="selectGame(game.name)"
               >
-                <span class="ft-dropdown__icon" v-html="game.icon"></span>
+                <span class="ft-dropdown__icon">{{ game.icon }}</span>
                 <span class="ft-dropdown__name">{{ game.name }}</span>
               </button>
             </div>
@@ -150,7 +150,7 @@
       </div>
 
       <div class="ft-wizard__actions">
-        <button class="ft-wizard__btn-next" :disabled="!form.game" @click="currentStep = 2">
+        <button class="ft-wizard__btn-next" :disabled="!form.game || !form.platform" @click="currentStep = 2">
           Next
         </button>
       </div>
@@ -166,9 +166,14 @@
           <textarea
             v-model="form.description"
             class="ft-wizard__textarea"
+            :class="{ 'ft-wizard__textarea--error': descriptionTouched && !form.description.trim() }"
             rows="4"
             placeholder="Say who you're looking for and how you play - it'll help others team up with you."
+            @blur="descriptionTouched = true"
           ></textarea>
+          <p v-if="descriptionTouched && !form.description.trim()" class="ft-field-error">
+            Description is required.
+          </p>
         </div>
 
         <!-- Skill Dropdown with Icons -->
@@ -388,7 +393,7 @@
           <div class="ft-live-banner">
             <div class="ft-live-banner__top">
               <div class="ft-live-banner__game">
-                <span class="ft-live-banner__game-icon" v-html="selectedGameObj?.icon"></span>
+                <span class="ft-live-banner__game-icon">{{ selectedGameObj?.icon }}</span>
                 <div>
                   <div class="ft-live-banner__game-title">{{ (form.game || 'APEX LEGENDS').toUpperCase() }}</div>
                   <div class="ft-live-banner__platform">{{ form.platform.toUpperCase() }}</div>
@@ -419,7 +424,11 @@
 
         <!-- Publish Listing Action -->
         <div class="ft-step2-actions">
-          <button class="ft-wizard__btn-publish" @click="handlePublish">
+          <button
+            class="ft-wizard__btn-publish"
+            :disabled="!form.description.trim()"
+            @click="handlePublish"
+          >
             Publish listing
           </button>
         </div>
@@ -451,6 +460,10 @@ import { useDashboardStore } from '~/stores/dashboard'
 
 const store = useDashboardStore()
 
+// Games catalog — same source as the Home feed's filter pills and the
+// Create Post modal, so the game list is consistent everywhere.
+const { games: catalogGames } = useGames()
+
 defineEmits<{
   (e: 'openInvite', mate: any): void
 }>()
@@ -471,6 +484,7 @@ const gameModeDropdownRef = ref<HTMLElement | null>(null)
 const rankDropdownRef = ref<HTMLElement | null>(null)
 
 const selectedLanguageInput = ref('')
+const descriptionTouched = ref(false)
 
 const form = reactive({
   game: 'Apex Legends',
@@ -492,57 +506,6 @@ interface IconOption {
   name: string
   icon: string
 }
-
-const games: IconOption[] = [
-  {
-    name: 'Apex Legends',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 2L2 22h4.5l2.5-5h6l2.5 5H22L12 2zm0 6.5l2.2 4.5h-4.4L12 8.5z"/></svg>`,
-  },
-  {
-    name: 'Arc Raiders',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M3 20L10 4h3.5l-7 16H3zm6.5 0l7-16h3.5l-7 16h-3.5z"/></svg>`,
-  },
-  {
-    name: 'Battlefield 6',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M4 4h6a4 4 0 0 1 0 8H4V4zm0 8h7a4 4 0 0 1 0 8H4v-8zm13-8a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3 3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-2V4h2z"/></svg>`,
-  },
-  {
-    name: 'COD Warzone 2',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M2 6h20v4H2V6zm0 8h20v4H2v-4z"/></svg>`,
-  },
-  {
-    name: 'Call of Duty: Black Ops 7',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M5 4h14l-6 16H9L15 8H5V4z"/></svg>`,
-  },
-  {
-    name: 'Counter Strike 2',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M4 4h4v3H4V4zm0 5h4v11H4V9zm6-5h10v3H10V4zm0 5h10v3H10V9zm0 5h10v6H10v-6z"/></svg>`,
-  },
-  {
-    name: 'Deadlock',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
-  },
-  {
-    name: 'Destiny 2',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 2L4 7v5c0 5 3.5 9.5 8 10 4.5-.5 8-5 8-10V7l-8-5zm0 3l5 3.1v3.9c0 3.2-2.2 6.2-5 6.8-2.8-.6-5-3.6-5-6.8V8.1L12 5z"/></svg>`,
-  },
-  {
-    name: 'Dota 2',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M3 3h18v18H3V3zm3 3v4l4-4H6zm12 12v-4l-4 4h4zM7.5 16.5l9-9"/></svg>`,
-  },
-  {
-    name: 'Fortnite',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M4 3h16v4H10v4h8v4H10v6H4V3z"/></svg>`,
-  },
-  {
-    name: 'League of Legends',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 7v10h6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  },
-  {
-    name: 'Valorant',
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M2 4h6.5L22 20h-6.5L2 4zm13.5 0H22v6.5L15.5 4z"/></svg>`,
-  },
-]
 
 const skills: IconOption[] = [
   { name: 'Beginner', icon: '🎮' },
@@ -588,7 +551,7 @@ const rankOptions: IconOption[] = [
 const legends = ['Wraith', 'Octane', 'Bloodhound', 'Pathfinder', 'Horizon', 'Bangalore', 'Lifeline', 'Seer']
 const regions = ['NA East', 'NA West', 'EU Central', 'EU West', 'Asia', 'Oceania', 'South America']
 
-const selectedGameObj = computed(() => games.find(g => g.name === form.game) || games[0])
+const selectedGameObj = computed(() => catalogGames.value.find(g => g.name === form.game) || catalogGames.value[0])
 const selectedSkillObj = computed(() => skills.find(s => s.name === form.skill) || null)
 const selectedGameModeObj = computed(() => gameModes.find(gm => gm.name === form.gameMode) || null)
 const selectedRankObj = computed(() => rankOptions.find(r => r.name === form.rank) || null)
@@ -672,6 +635,10 @@ const isPublishing = ref(false)
 const activeListingPost = ref<any>(null)
 
 function handlePublish() {
+  if (!form.description.trim()) {
+    descriptionTouched.value = true
+    return
+  }
   isLiveModalOpen.value = true
 }
 
@@ -1058,6 +1025,16 @@ const matchedTeammates = computed(() => {
   border-color: #4044ed;
 }
 
+.ft-wizard__textarea--error {
+  border-color: #ef4444;
+}
+
+.ft-field-error {
+  font-size: 12px;
+  color: #ef4444;
+  margin: 0;
+}
+
 /* ── Platform Row ─────────────────────────────────────── */
 .ft-wizard__platform-row {
   display: flex;
@@ -1381,6 +1358,13 @@ const matchedTeammates = computed(() => {
   box-shadow: 0 4px 14px rgba(64, 68, 237, 0.4);
 }
 
+.ft-wizard__btn-next:disabled,
+.ft-wizard__btn-publish:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
 .ft-wizard__btn-publish {
   padding: 12px 32px;
   background: #4044ed;
@@ -1394,7 +1378,7 @@ const matchedTeammates = computed(() => {
   transition: all 0.2s ease;
 }
 
-.ft-wizard__btn-publish:hover {
+.ft-wizard__btn-publish:hover:not(:disabled) {
   background: #3337db;
   transform: translateY(-1px);
 }

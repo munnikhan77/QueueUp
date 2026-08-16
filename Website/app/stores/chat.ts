@@ -7,6 +7,7 @@ export interface ChatOtherUser {
   name: string
   initial: string
   color: string
+  avatar?: string | null
 }
 
 export interface ChatConversation {
@@ -64,6 +65,7 @@ export const useChatStore = defineStore('chat', {
       senderName: string
       senderInitial: string
       senderColor: string
+      senderAvatar?: string | null
       body: string
     } | null,
   }),
@@ -82,7 +84,7 @@ export const useChatStore = defineStore('chat', {
       return {
         id: c.id,
         otherUser: c.other_user
-          ? { id: c.other_user.id, name: c.other_user.name, initial: c.other_user.initial, color: c.other_user.color }
+          ? { id: c.other_user.id, name: c.other_user.name, initial: c.other_user.initial, color: c.other_user.color, avatar: c.other_user.avatar }
           : null,
         lastMessage: c.last_message,
         lastMessageAt: c.last_message_at,
@@ -105,7 +107,7 @@ export const useChatStore = defineStore('chat', {
         isMine: m.is_mine != null
           ? !!m.is_mine
           : (authStore.user != null && String(m.user.id) === String(authStore.user.id)),
-        sender: { id: m.user.id, name: m.user.name, initial: m.user.initial, color: m.user.color },
+        sender: { id: m.user.id, name: m.user.name, initial: m.user.initial, color: m.user.color, avatar: m.user.avatar },
         replyTo: m.reply_to
           ? { id: m.reply_to.id, body: m.reply_to.is_deleted ? null : m.reply_to.body, isDeleted: !!m.reply_to.is_deleted, senderName: m.reply_to.sender_name }
           : null,
@@ -268,6 +270,7 @@ export const useChatStore = defineStore('chat', {
             senderName: message.sender.name,
             senderInitial: message.sender.initial,
             senderColor: message.sender.color,
+            senderAvatar: message.sender.avatar,
             body: message.isDeleted ? 'This message was unsent' : (message.body || ''),
           }
         }

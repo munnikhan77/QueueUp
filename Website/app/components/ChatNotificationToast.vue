@@ -7,7 +7,13 @@
         class="chat-toast"
         @click="openIt"
       >
-        <div class="chat-toast__avatar" :style="{ background: chatStore.notification.senderColor }">
+        <img
+          v-if="chatStore.notification.senderAvatar"
+          :src="chatStore.notification.senderAvatar"
+          alt=""
+          class="chat-toast__avatar chat-toast__avatar--image"
+        />
+        <div v-else class="chat-toast__avatar" :style="{ background: chatStore.notification.senderColor }">
           {{ chatStore.notification.senderInitial }}
         </div>
         <div class="chat-toast__body">
@@ -118,6 +124,10 @@ async function openIt() {
   font-size: 15px;
   font-weight: 700;
   color: #ffffff;
+}
+
+.chat-toast__avatar--image {
+  object-fit: cover;
 }
 
 .chat-toast__body {

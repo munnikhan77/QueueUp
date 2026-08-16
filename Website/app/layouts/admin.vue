@@ -9,7 +9,8 @@
       <div class="admin-topbar__actions">
         <NuxtLink to="/dashboard" class="admin-topbar__link">← Back to Dashboard</NuxtLink>
         <div class="admin-topbar__user">
-          <span class="admin-topbar__avatar" :style="{ background: authStore.user?.avatarColor || '#6366f1' }">
+          <img v-if="authStore.user?.avatar" :src="authStore.user.avatar" alt="" class="admin-topbar__avatar admin-topbar__avatar--image" />
+          <span v-else class="admin-topbar__avatar" :style="{ background: authStore.user?.avatarColor || '#6366f1' }">
             {{ authStore.user?.avatarInitial || 'A' }}
           </span>
           <span class="admin-topbar__username">{{ authStore.user?.username }}</span>
@@ -132,6 +133,10 @@ async function handleLogout() {
   font-size: 12px;
   font-weight: 700;
   color: #fff;
+}
+
+.admin-topbar__avatar--image {
+  object-fit: cover;
 }
 
 .admin-topbar__username {

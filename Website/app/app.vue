@@ -5,6 +5,7 @@
       <NuxtPage />
     </NuxtLayout>
     <ChatNotificationToast />
+    <NotificationToast />
     <CallOverlay />
   </div>
 </template>

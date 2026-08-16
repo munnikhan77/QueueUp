@@ -21,7 +21,9 @@
             @click="chatStore.openConversation(chat.id)"
           >
             <div class="chats-item__avatar-wrap">
+              <img v-if="chat.otherUser?.avatar" :src="chat.otherUser.avatar" alt="" class="chats-item__avatar" />
               <div
+                v-else
                 class="chats-item__avatar"
                 :style="{ background: chat.otherUser?.color || '#10b981' }"
               >
@@ -52,7 +54,9 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
               <div class="chats-item__avatar-wrap">
+                <img v-if="activeChat.otherUser?.avatar" :src="activeChat.otherUser.avatar" alt="" class="chats-item__avatar" />
                 <div
+                  v-else
                   class="chats-item__avatar"
                   :style="{ background: activeChat.otherUser?.color || '#10b981' }"
                 >
@@ -88,8 +92,14 @@
               class="chats-bubble-wrap"
               :class="{ 'chats-bubble-wrap--sent': msg.isMine }"
             >
+              <img
+                v-if="!msg.isMine && msg.sender.avatar"
+                :src="msg.sender.avatar"
+                alt=""
+                class="chats-item__avatar chats-bubble-avatar"
+              />
               <div
-                v-if="!msg.isMine"
+                v-else-if="!msg.isMine"
                 class="chats-item__avatar chats-bubble-avatar"
                 :style="{ background: msg.sender.color || '#10b981' }"
               >
@@ -527,11 +537,6 @@ onBeforeUnmount(() => {
   font-weight: 700;
   color: #ffffff;
   overflow: hidden;
-}
-
-.chats-item__avatar img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
 }
 

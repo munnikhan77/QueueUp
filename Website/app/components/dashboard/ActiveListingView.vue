@@ -4,7 +4,8 @@
     <div class="active-listing__sidebar">
       <div class="active-listing__profile-card">
         <div class="active-listing__avatar-wrap">
-          <div class="active-listing__avatar" :style="{ background: myAvatarColor }">{{ myAvatarInitial }}</div>
+          <img v-if="authStore.user?.avatar" :src="authStore.user.avatar" alt="" class="active-listing__avatar active-listing__avatar--image" />
+          <div v-else class="active-listing__avatar" :style="{ background: myAvatarColor }">{{ myAvatarInitial }}</div>
           <span class="active-listing__online-dot"></span>
         </div>
         <h3 class="active-listing__username">{{ myName }}</h3>
@@ -135,8 +136,31 @@
         <!-- Comments Section -->
         <div class="active-listing__section">
           <h4 class="active-listing__section-title">
-            Comments <span class="active-listing__badge">0</span>
+            Comments <span class="active-listing__badge">{{ commentsStore.countFor(apiId) }}</span>
           </h4>
+
+          <div v-if="commentsStore.loadingByPost[apiId]" class="active-listing__cmt-empty">Loading comments…</div>
+          <div v-else-if="comments.length === 0" class="active-listing__cmt-empty">No comments yet — start the conversation.</div>
+          <div v-else class="active-listing__comments-list">
+            <div v-for="cmt in comments" :key="cmt.id" class="active-listing__cmt">
+              <div class="active-listing__cmt-avatar" :style="{ background: cmt.author.color }">{{ cmt.author.initial }}</div>
+              <div class="active-listing__cmt-body">
+                <div class="active-listing__cmt-header">
+                  <span class="active-listing__cmt-name">{{ cmt.author.name }}</span>
+                </div>
+                <p v-if="cmt.isDeleted" class="active-listing__cmt-text active-listing__cmt-text--deleted">🚫 This comment was deleted</p>
+                <p v-else class="active-listing__cmt-text">{{ cmt.body }}</p>
+                <button
+                  v-if="!cmt.isDeleted"
+                  class="active-listing__cmt-like"
+                  :class="{ 'active-listing__cmt-like--active': cmt.likedByMe }"
+                  @click="commentsStore.toggleLike(apiId, cmt.id)"
+                >
+                  ❤ {{ cmt.likeCount || '' }}
+                </button>
+              </div>
+            </div>
+          </div>
 
           <div class="active-listing__comment-input-wrap">
             <button class="active-listing__emoji-btn">😀</button>
@@ -161,10 +185,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useAuthStore } from '~/stores/auth'
 import { useProfileStore } from '~/stores/profile'
 import { useDashboardStore } from '~/stores/dashboard'
+import { useCommentsStore } from '~/stores/comments'
 
 const props = defineProps<{
   post?: any
@@ -178,6 +203,18 @@ defineEmits<{
 const authStore = useAuthStore()
 const profileStore = useProfileStore()
 const store = useDashboardStore()
+const commentsStore = useCommentsStore()
+
+// props.post.id is a client-side mock id assigned at creation time — the
+// real backend match_request_id (needed for the comments API) is preserved
+// separately as apiId once the post round-trips through the server (see
+// stores/dashboard.ts#addLfgPost).
+const apiId = computed(() => props.post?.apiId ?? 0)
+const comments = computed(() => commentsStore.commentsByPost[apiId.value] || [])
+
+function loadComments() {
+  if (apiId.value) commentsStore.fetchComments(apiId.value)
+}
 
 const myName = computed(() => profileStore.profile.gamerTag || authStore.user?.username || 'You')
 const myAvatarInitial = computed(() => myName.value.charAt(0).toUpperCase())
@@ -226,14 +263,18 @@ function inviteCandidate(candidate: { userId: number | string; name: string }) {
 
 onMounted(() => {
   if (!store.teammates.length) store.fetchPublicProfiles()
+  loadComments()
 })
+
+watch(apiId, loadComments)
 
 const commentText = ref('')
 
-function postComment() {
-  if (commentText.value.trim()) {
-    commentText.value = ''
-  }
+async function postComment() {
+  const body = commentText.value.trim()
+  if (!body || !apiId.value) return
+  commentText.value = ''
+  await commentsStore.postComment(apiId.value, body)
 }
 </script>
 
@@ -286,6 +327,10 @@ function postComment() {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.active-listing__avatar--image {
+  object-fit: cover;
 }
 
 .active-listing__online-dot {
@@ -748,6 +793,84 @@ function postComment() {
   padding: 2px 8px;
   font-size: 11px;
   color: rgba(255, 255, 255, 0.6);
+}
+
+.active-listing__cmt-empty {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.4);
+  padding: 4px 0;
+}
+
+.active-listing__comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.active-listing__cmt {
+  display: flex;
+  gap: 10px;
+}
+
+.active-listing__cmt-avatar {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.active-listing__cmt-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.active-listing__cmt-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.active-listing__cmt-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.active-listing__cmt-text {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.45;
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.active-listing__cmt-text--deleted {
+  color: rgba(255, 255, 255, 0.35);
+  font-style: italic;
+}
+
+.active-listing__cmt-like {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 11.5px;
+  cursor: pointer;
+  padding: 4px 0 0;
+  transition: color 0.18s;
+}
+
+.active-listing__cmt-like:hover {
+  color: #f87171;
+}
+
+.active-listing__cmt-like--active {
+  color: #ef4444;
 }
 
 .active-listing__comment-input-wrap {

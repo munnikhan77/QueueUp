@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { useChatStore } from './chat'
 import { useCommentsStore } from './comments'
 import { useCallStore } from './call'
+import { useNotificationsStore } from './notifications'
 
 export interface AuthUser {
   id: string | number
@@ -13,6 +14,13 @@ export interface AuthUser {
   role?: 'player' | 'admin'
   avatarInitial?: string
   avatarColor?: string
+  country?: string
+  dob?: string
+  gender?: string
+  games?: string[]
+  languages?: string[]
+  interest?: string
+  about_me?: string
 }
 
 export const useAuthStore = defineStore('auth', {
@@ -55,6 +63,23 @@ export const useAuthStore = defineStore('auth', {
 
       if (import.meta.client) {
         localStorage.setItem('queueup_token', token)
+        localStorage.setItem('queueup_user', JSON.stringify(this.user))
+      }
+    },
+
+    // Merges fresh fields from the server (e.g. after saving Settings >
+    // Profile) into the current session without touching the token.
+    updateUser(user: AuthUser) {
+      if (!this.user) return
+
+      this.user = {
+        ...this.user,
+        ...user,
+        avatarInitial: (user.username || user.name || this.user.username || 'U').charAt(0).toUpperCase(),
+        avatarColor: user.avatarColor || this.user.avatarColor,
+      }
+
+      if (import.meta.client) {
         localStorage.setItem('queueup_user', JSON.stringify(this.user))
       }
     },
@@ -138,6 +163,7 @@ export const useAuthStore = defineStore('auth', {
         useChatStore().unsubscribeAll()
         useCommentsStore().unsubscribeAll()
         useCallStore().teardown()
+        useNotificationsStore().unsubscribe()
       }
     },
 

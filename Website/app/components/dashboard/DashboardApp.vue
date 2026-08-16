@@ -5,7 +5,6 @@
       :username="activeGamerTag"
       :avatar-initial="activeAvatarInitial"
       :avatar-color="activeAvatarColor"
-      :notification-count="store.receivedInvitations.filter(i => i.status === 'pending').length"
       @tab-click="handleTabClick"
       @logout="handleLogout"
     />

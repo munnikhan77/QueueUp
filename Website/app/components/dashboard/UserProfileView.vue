@@ -16,7 +16,8 @@
         </button>
 
         <div class="user-profile__avatar-wrap">
-          <div class="user-profile__avatar">
+          <img v-if="authStore.user?.avatar" :src="authStore.user.avatar" alt="" class="user-profile__avatar user-profile__avatar--image" />
+          <div v-else class="user-profile__avatar">
             {{ avatarInitial || username?.charAt(0)?.toUpperCase() || 'U' }}
           </div>
           <span class="user-profile__online-dot"></span>
@@ -86,7 +87,8 @@
           <div class="user-profile__activity-body">
             <div class="user-profile__user-row">
               <div class="user-profile__small-avatar">
-                {{ avatarInitial || username?.charAt(0)?.toUpperCase() || 'U' }}
+                <img v-if="authStore.user?.avatar" :src="authStore.user.avatar" alt="" class="user-profile__small-avatar-img" />
+                <template v-else>{{ avatarInitial || username?.charAt(0)?.toUpperCase() || 'U' }}</template>
                 <span class="user-profile__small-online-dot"></span>
               </div>
               <div class="user-profile__user-info">
@@ -229,6 +231,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useDashboardStore } from '~/stores/dashboard'
+import { useAuthStore } from '~/stores/auth'
+
+const authStore = useAuthStore()
 
 defineProps<{
   username?: string
@@ -315,6 +320,10 @@ function handleSendComment() {
   position: relative;
   margin-bottom: 16px;
   align-self: flex-start;
+}
+
+.user-profile__avatar--image {
+  object-fit: cover;
 }
 
 .user-profile__avatar {
@@ -478,6 +487,13 @@ function handleSendComment() {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.user-profile__small-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .user-profile__small-online-dot {

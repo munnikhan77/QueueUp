@@ -17,10 +17,27 @@
     <div v-if="activeTab === 'Profile'" class="settings-view__profile-container">
       <!-- Avatar Section -->
       <div class="settings-view__avatar-wrapper">
-        <div class="settings-view__avatar">
-          {{ username?.charAt(0)?.toUpperCase() || 'U' }}
+        <img
+          v-if="avatarUrl"
+          :src="avatarUrl"
+          alt="Avatar"
+          class="settings-view__avatar settings-view__avatar--image"
+        />
+        <div
+          v-else
+          class="settings-view__avatar"
+          :style="{ background: avatarColor }"
+        >
+          {{ avatarInitial }}
         </div>
-        <button class="settings-view__change-avatar-btn">
+        <input
+          ref="avatarInput"
+          type="file"
+          accept="image/*"
+          class="settings-view__avatar-input"
+          @change="handleAvatarChange"
+        />
+        <button class="settings-view__change-avatar-btn" @click="avatarInput?.click()">
           Change avatar
         </button>
       </div>
@@ -146,10 +163,23 @@
               v-for="lang in popularLanguages"
               :key="lang"
               class="settings-view__quick-pill"
+              :class="{ 'settings-view__quick-pill--active': selectedLanguages.includes(lang) }"
               @click="toggleLanguage(lang)"
             >
               + {{ lang }}
             </button>
+          </div>
+
+          <!-- Selected Languages Tags -->
+          <div class="settings-view__tags-row">
+            <span
+              v-for="lang in selectedLanguages"
+              :key="lang"
+              class="settings-view__chip"
+            >
+              {{ lang }}
+              <button class="settings-view__chip-remove" @click="removeLanguage(lang)">✕</button>
+            </span>
           </div>
         </div>
 
@@ -182,11 +212,11 @@
 
         <!-- Action Buttons -->
         <div class="settings-view__actions">
-          <button class="settings-view__btn-cancel" @click="handleCancel">
+          <button class="settings-view__btn-cancel" :disabled="isSaving" @click="handleCancel">
             Cancel
           </button>
-          <button class="settings-view__btn-save" @click="handleSave">
-            Save
+          <button class="settings-view__btn-save" :disabled="isSaving" @click="handleSave">
+            {{ isSaving ? 'Saving…' : 'Save' }}
           </button>
         </div>
       </div>
@@ -451,26 +481,66 @@
       <div class="settings-view__notif-footer-text">
         Account security messages (password changes, email confirmation) and system announcements are always delivered, regardless of these settings.
       </div>
+
+      <!-- Save -->
+      <div class="settings-view__actions">
+        <button
+          class="settings-view__btn-save"
+          :disabled="notificationsStore.preferencesSaving"
+          @click="handleSaveNotificationPrefs"
+        >
+          {{ notificationsStore.preferencesSaving ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useDashboardStore } from '~/stores/dashboard'
+import { useAuthStore } from '~/stores/auth'
+import { useNotificationsStore } from '~/stores/notifications'
 
 const store = useDashboardStore()
+const authStore = useAuthStore()
+const notificationsStore = useNotificationsStore()
 
 const tabs = ['Profile', 'Account', 'Notifications'] as const
 type TabType = typeof tabs[number]
 const activeTab = ref<TabType>('Profile')
 
-// Form State (Profile)
-const username = ref('User6743')
-const country = ref('')
-const dob = ref('')
-const gender = ref('')
-const selectedGames = ref(['Apex Legends'])
+// Avatar — derived from the logged-in user instead of a static placeholder
+const avatarInput = ref<HTMLInputElement | null>(null)
+const avatarPreview = ref('')
+const avatarFile = ref<File | null>(null)
+const avatarUrl = computed(() => avatarPreview.value || authStore.user?.avatar || '')
+const avatarInitial = computed(() =>
+  authStore.user?.avatarInitial ||
+  (username.value || authStore.user?.name || 'U').charAt(0).toUpperCase()
+)
+const avatarColor = computed(() => authStore.user?.avatarColor || '#22c55e')
+
+function handleAvatarChange(e: Event) {
+  const file = (e.target as HTMLInputElement).files?.[0]
+  if (!file) return
+
+  avatarFile.value = file
+  const reader = new FileReader()
+  reader.onload = () => {
+    avatarPreview.value = reader.result as string
+  }
+  reader.readAsDataURL(file)
+}
+
+// Form State (Profile) — seeded from the logged-in user so the form reflects
+// what's actually saved instead of static placeholders.
+const username = ref(authStore.user?.username || authStore.user?.name || '')
+const country = ref(authStore.user?.country || '')
+const dob = ref(authStore.user?.dob || '')
+const gender = ref(authStore.user?.gender || '')
+const selectedGames = ref<string[]>(authStore.user?.games ? [...authStore.user.games] : [])
+const selectedLanguages = ref<string[]>(authStore.user?.languages ? [...authStore.user.languages] : [])
 const popularLanguages = [
   'English (English)',
   'Spanish (español)',
@@ -478,8 +548,9 @@ const popularLanguages = [
   'German (Deutsch)',
   'Arabic (العربية)',
 ]
-const interest = ref('')
-const aboutMe = ref('')
+const interest = ref(authStore.user?.interest || '')
+const aboutMe = ref(authStore.user?.about_me || '')
+const isSaving = ref(false)
 
 function handleAddGame(e: Event) {
   const target = e.target as HTMLSelectElement
@@ -495,42 +566,104 @@ function removeGame(game: string) {
 
 function handleAddLanguage(e: Event) {
   const target = e.target as HTMLSelectElement
-  if (target.value && !popularLanguages.includes(target.value)) {
-    popularLanguages.push(target.value)
+  if (target.value && !selectedLanguages.value.includes(target.value)) {
+    selectedLanguages.value.push(target.value)
   }
   target.value = ''
 }
 
 function toggleLanguage(lang: string) {
-  store.toastMessage = `Language preference updated to ${lang}`
-  setTimeout(() => { store.toastMessage = '' }, 3000)
+  const index = selectedLanguages.value.indexOf(lang)
+  if (index > -1) selectedLanguages.value.splice(index, 1)
+  else selectedLanguages.value.push(lang)
 }
 
-function handleSave() {
-  store.toastMessage = 'Settings saved successfully!'
-  setTimeout(() => { store.toastMessage = '' }, 3000)
+function removeLanguage(lang: string) {
+  selectedLanguages.value = selectedLanguages.value.filter((l) => l !== lang)
+}
+
+async function handleSave() {
+  isSaving.value = true
+  try {
+    const formData = new FormData()
+    formData.append('username', username.value)
+    formData.append('country', country.value)
+    formData.append('dob', dob.value)
+    formData.append('gender', gender.value)
+    formData.append('interest', interest.value)
+    formData.append('aboutMe', aboutMe.value)
+    selectedGames.value.forEach((g) => formData.append('games[]', g))
+    selectedLanguages.value.forEach((l) => formData.append('languages[]', l))
+    if (avatarFile.value) formData.append('avatar', avatarFile.value)
+
+    const response = await useApi<{ message: string; user: any }>('/account', {
+      method: 'POST',
+      body: formData,
+    })
+
+    authStore.updateUser(response.user)
+    avatarFile.value = null
+    avatarPreview.value = ''
+    store.toastMessage = 'Settings saved successfully!'
+  } catch (err: any) {
+    store.toastMessage = err.response?._data?.message || err.message || 'Failed to save settings.'
+  } finally {
+    isSaving.value = false
+    setTimeout(() => { store.toastMessage = '' }, 3000)
+  }
 }
 
 function handleCancel() {
-  username.value = 'User6743'
-  country.value = ''
-  dob.value = ''
-  gender.value = ''
-  aboutMe.value = ''
+  username.value = authStore.user?.username || authStore.user?.name || ''
+  country.value = authStore.user?.country || ''
+  dob.value = authStore.user?.dob || ''
+  gender.value = authStore.user?.gender || ''
+  selectedGames.value = authStore.user?.games ? [...authStore.user.games] : []
+  selectedLanguages.value = authStore.user?.languages ? [...authStore.user.languages] : []
+  interest.value = authStore.user?.interest || ''
+  aboutMe.value = authStore.user?.about_me || ''
+  avatarFile.value = null
+  avatarPreview.value = ''
 }
 
 // Account State
-const email = ref('munnikhan8879@gmail.com')
+const email = ref(authStore.user?.email || '')
 const timezone = ref('GMT+6')
 const currentTime = ref('07:58')
 const timeFormat = ref<'12H' | '24H'>('12H')
 const showStatsToOthers = ref(true)
 
-// Notifications State
+// Notifications State — seeded from the server once preferences load, so a
+// visit before the fetch resolves shows sensible defaults instead of blanks.
 const notifActivity = ref(true)
 const notifNewsletters = ref(true)
 const notifPush = ref(true)
 const notifDiscordDm = ref(false)
+
+onMounted(() => {
+  notificationsStore.fetchPreferences()
+})
+
+watch(
+  () => notificationsStore.preferences,
+  (prefs) => {
+    if (!prefs) return
+    notifActivity.value = prefs.emailActivity
+    notifNewsletters.value = prefs.emailDigest
+    notifPush.value = prefs.push
+  },
+  { immediate: true }
+)
+
+async function handleSaveNotificationPrefs() {
+  const ok = await notificationsStore.savePreferences({
+    emailActivity: notifActivity.value,
+    emailDigest: notifNewsletters.value,
+    push: notifPush.value,
+  })
+  store.toastMessage = ok ? 'Notification settings saved!' : 'Failed to save notification settings.'
+  setTimeout(() => { store.toastMessage = '' }, 3000)
+}
 
 // SVG Icons
 const discordIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>`
@@ -639,7 +772,6 @@ const visibilityList = ref([
   width: 140px;
   height: 140px;
   border-radius: 50%;
-  background: #22c55e;
   color: #ffffff;
   font-size: 68px;
   font-weight: 500;
@@ -647,6 +779,14 @@ const visibilityList = ref([
   align-items: center;
   justify-content: center;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.settings-view__avatar--image {
+  object-fit: cover;
+}
+
+.settings-view__avatar-input {
+  display: none;
 }
 
 .settings-view__change-avatar-btn {
@@ -829,6 +969,12 @@ const visibilityList = ref([
   color: #ffffff;
 }
 
+.settings-view__quick-pill--active {
+  background: rgba(88, 101, 242, 0.2);
+  border-color: #5865f2;
+  color: #ffffff;
+}
+
 .settings-view__textarea {
   resize: vertical;
   min-height: 120px;
@@ -871,8 +1017,14 @@ const visibilityList = ref([
   box-shadow: 0 4px 16px rgba(59, 66, 196, 0.35);
 }
 
-.settings-view__btn-save:hover {
+.settings-view__btn-save:hover:not(:disabled) {
   background: #3137a8;
+}
+
+.settings-view__btn-cancel:disabled,
+.settings-view__btn-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* ── TAB 2: ACCOUNT & TAB 3: NOTIFICATIONS ──────────── */
